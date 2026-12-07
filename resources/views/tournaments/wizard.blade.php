@@ -81,7 +81,8 @@
                     <div>
                         <label class="block text-sm font-bold mb-1">¿Cómo quieren jugar? *</label>
                         <select name="quick_format" x-model="qFormat" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-3 text-sm font-semibold">
-                            <option value="single_elimination" selected>El que pierde sale (Llaves simples)</option>
+                            <option value="single_elimination" selected>Llaves directas (Cuartos, Semis y Final)</option>
+                            <option value="group_stage">Grupos iniciales + Semifinales y Final</option>
                             <option value="round_robin">Todos contra todos (Liga)</option>
                         </select>
                     </div>
@@ -105,9 +106,12 @@
                 <!-- Dynamic Plain-Language Guide for What They Selected -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     <div class="rounded-2xl border border-[#16583D]/30 bg-[#16583D]/10 p-3.5 space-y-1">
-                        <p class="font-extrabold text-[#123B2B] dark:text-[#D4AF37]" x-text="qFormat === 'single_elimination' ? '¿Qué significa «El que pierde sale»?' : '¿Qué significa «Todos contra todos»?'"></p>
+                        <p class="font-extrabold text-[#123B2B] dark:text-[#D4AF37]" x-text="qFormat === 'single_elimination' ? '¿Qué significa «Llaves directas»?' : (qFormat === 'group_stage' ? '¿Qué significa «Grupos iniciales + Semifinales y Final»?' : '¿Qué significa «Todos contra todos»?')"></p>
                         <p x-show="qFormat === 'single_elimination'" class="opacity-85">
-                            Si una pareja pierde, queda eliminada. El ganador avanza hasta la Final. Es el modo más rápido. Si son número impar, una pareja descansa en la primera ronda por sorteo.
+                            El que pierde sale. Las parejas se cruzan directo en llaves (Cuartos, Semifinales, 3er Puesto y Final). Es el modo más rápido. Si son número impar, una pareja descansa en la primera ronda por sorteo.
+                        </p>
+                        <p x-show="qFormat === 'group_stage'" class="opacity-85">
+                            <strong>El torneo completo natural:</strong> primero juegan en grupos todos contra todos para clasificar. Al terminar los grupos, los mejores pasan automáticamente a <strong>Semifinales</strong>, <strong>3er Puesto</strong> y la <strong>Gran Final</strong> hasta coronar al campeón.
                         </p>
                         <p x-show="qFormat === 'round_robin'" class="opacity-85">
                             Todas las parejas juegan contra todas una vez. Nadie sale eliminado rápido y gana quien acumule más victorias en la tabla. Toma más tiempo porque se juegan más partidas.

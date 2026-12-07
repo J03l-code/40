@@ -127,4 +127,27 @@ class AllFormatsIntegrationTest extends TestCase
 
         return $t->fresh();
     }
+
+    public function test_quick_launch_group_stage_creates_groups_semifinals_third_place_and_final(): void
+    {
+        $owner = User::factory()->create();
+        $pairs = collect(range(1, 6))->map(fn (int $i) => "J{$i}A, J{$i}B")->implode("\n");
+
+        $response = $this->actingAs($owner)->post(route('tournaments.quick-launch'), [
+            'name' => 'Torneo Rápido Completo',
+            'quick_format' => 'group_stage',
+            'tables_count' => 2,
+            'best_of' => 3,
+            'pairs_text' => $pairs,
+        ]);
+
+        $response->assertRedirect();
+        $tournament = Tournament::query()->where('name', 'Torneo Rápido Completo')->firstOrFail();
+
+        $this->assertSame(TournamentFormat::GroupStage, $tournament->format);
+        $this->assertSame(2, $tournament->stages()->count());
+        $this->assertSame(2, $tournament->groups()->count());
+        $this->assertTrue($tournament->matches()->where('bracket_side', 'third_place')->exists());
+        $this->assertSame(10, $tournament->matches()->where('is_bye', false)->count()); // 3 + 3 group matches + 2 semis + 1 3rd place + 1 final
+    }
 }

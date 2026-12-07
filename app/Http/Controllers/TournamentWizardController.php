@@ -295,7 +295,7 @@ class TournamentWizardController extends Controller
             'name' => ['required', 'string', 'min:3', 'max:160'],
             'pairs_text' => ['required', 'string', 'min:3'],
             'tables_count' => ['required', 'integer', 'min:1', 'max:64'],
-            'quick_format' => ['required', 'in:single_elimination,round_robin'],
+            'quick_format' => ['required', 'in:single_elimination,round_robin,group_stage'],
             'best_of' => ['nullable', 'integer', 'in:1,3'],
         ], [
             'name.required' => 'Ponle un nombre a tu campeonato.',
@@ -322,6 +322,23 @@ class TournamentWizardController extends Controller
 
             return back()->withInput()->withErrors([
                 'pairs_text' => 'Necesitas al menos 2 parejas válidas (ejemplo: "Ana, Carlos" en cada línea).',
+            ]);
+        }
+
+        if ($validated['quick_format'] === 'group_stage') {
+            $imported = $summary['imported'];
+            $tournament->update([
+                'format_config' => [
+                    'group_count' => $imported >= 6 ? ($imported >= 12 ? 4 : 2) : 1,
+                    'qualifiers_per_group' => $imported >= 6 ? 2 : min(4, $imported),
+                    'third_place_match' => $imported >= 4,
+                ],
+            ]);
+        } elseif ($validated['quick_format'] === 'single_elimination') {
+            $tournament->update([
+                'format_config' => [
+                    'third_place_match' => $summary['imported'] >= 4,
+                ],
             ]);
         }
 
