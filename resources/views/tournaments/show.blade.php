@@ -74,77 +74,128 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Active & Ready Matches + Tables -->
         <div class="lg:col-span-7 space-y-6">
-            <!-- Suggested Next Match -->
-            @if($canTables && $suggestedNext)
-                <div class="rounded-2xl border border-[#16583D]/40 bg-[#16583D]/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div>
-                        <p class="text-xs font-bold text-[#16583D] dark:text-[#D4AF37]">Siguiente enfrentamiento sugerido</p>
-                        <p class="font-bold text-sm">Partida #{{ $suggestedNext->match_number }}: {{ $suggestedNext->teamA?->name }} vs {{ $suggestedNext->teamB?->name }}</p>
-                    </div>
-                    <form method="POST" action="{{ route('tables.auto-assign', $tournament) }}">
-                        @csrf
-                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#16583D] text-white text-xs font-bold">Auto-asignar mesas libres</button>
-                    </form>
-                </div>
-            @endif
+            @php
+                $playingNow = $tournament->matches->whereIn('status', [
+                    \App\Enums\MatchStatus::InProgress,
+                    \App\Enums\MatchStatus::AwaitingConfirmation,
+                ]);
+                $upcomingQueue = $eligibleNext->filter(fn ($m) => ! $playingNow->contains('id', $m->id))->values();
+            @endphp
 
-            <!-- Active Matches -->
+            <!-- PLAYING NOW (LIVE WITH BLINKING RED BORDER) -->
             <div class="rounded-2xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-5 space-y-4">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-extrabold">Partidas en curso o programadas</h2>
-                    <a href="{{ route('tournaments.live', $tournament) }}" class="text-xs font-bold text-[#16583D] dark:text-[#D4AF37] hover:underline">Ver en vivo</a>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="h-2.5 w-2.5 rounded-full bg-red-500 animate-ping"></span>
+                        <h2 class="text-lg font-extrabold">Jugando ahora (En vivo)</h2>
+                    </div>
+                    @if($canTables && $playingNow->count() < $simultaneousLimit && $upcomingQueue->isNotEmpty())
+                        <form method="POST" action="{{ route('tables.auto-assign', $tournament) }}">
+                            @csrf
+                            <button type="submit" class="px-4 py-2 rounded-xl bg-[#16583D] text-white text-xs font-bold shadow-xs">
+                                Pasar siguientes a mesa libre
+                            </button>
+                        </form>
+                    @endif
                 </div>
 
-                @php
-                    $playable = $tournament->matches->whereIn('status', [
-                        \App\Enums\MatchStatus::InProgress,
-                        \App\Enums\MatchStatus::AwaitingConfirmation,
-                        \App\Enums\MatchStatus::Scheduled,
-                    ]);
-                @endphp
-
-                @forelse($playable as $m)
-                    <div class="rounded-xl border border-[#123B2B]/15 dark:border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="space-y-1">
-                            <div class="flex items-center gap-2 text-xs">
-                                <span class="font-mono font-bold">#{{ $m->match_number }}</span>
-                                <span class="font-semibold opacity-75">{{ $m->round?->name }}</span>
-                                <span class="px-2 py-0.5 rounded bg-[#16583D]/10 text-[#16583D] dark:text-[#D4AF37] font-bold">
-                                    {{ $m->table?->name ?? 'Sin mesa' }}
+                @forelse($playingNow as $m)
+                    <div class="b40-live-ring rounded-2xl bg-[#F7F7F2] dark:bg-[#0B1B14] p-4 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/15 text-red-600 dark:text-red-400 font-extrabold">
+                                    <span class="h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+                                    EN VIVO
                                 </span>
-                                <span class="opacity-70">{{ $m->status->label() }}</span>
+                                <span class="font-bold text-[#123B2B] dark:text-[#D4AF37]">{{ $m->table?->name ?? 'Mesa asignada' }}</span>
+                                <span class="opacity-70">Partida #{{ $m->match_number }} · {{ $m->round?->name }}</span>
                             </div>
-                            <p class="font-bold text-base">
-                                {{ $m->teamA?->name ?? 'Por definir' }}
-                                <span class="font-mono text-[#16583D] dark:text-[#D4AF37] mx-1">{{ $m->team_a_chicas }} - {{ $m->team_b_chicas }}</span>
-                                {{ $m->teamB?->name ?? 'Por definir' }}
-                            </p>
+                            @if($canScore)
+                                <a href="{{ route('scorer.show', [$tournament, $m]) }}" class="text-xs font-bold text-[#16583D] dark:text-[#D4AF37] hover:underline">
+                                    Poner puntos exactos &rarr;
+                                </a>
+                            @endif
                         </div>
 
-                        <div class="flex items-center gap-2">
-                            @if($canTables && $m->table_id === null)
-                                <form method="POST" action="{{ route('tables.assign', $tournament) }}" class="flex items-center gap-1.5">
-                                    @csrf
-                                    <input type="hidden" name="match_id" value="{{ $m->id }}">
-                                    <select name="table_id" class="rounded-lg border px-2 py-1.5 text-xs bg-[#F7F7F2] dark:bg-[#0B1B14]">
-                                        @foreach($tournament->tables->where('status', \App\Enums\TableStatus::Available) as $tbl)
-                                            <option value="{{ $tbl->id }}">{{ $tbl->name }}</option>
-                                        @endforeach
-                                    </select>
-                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-[#123B2B] text-white text-xs font-bold">Asignar</button>
-                                </form>
-                            @endif
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p class="font-extrabold text-lg">
+                                {{ $m->teamA?->name }} <span class="text-xs font-semibold opacity-60 mx-1">vs</span> {{ $m->teamB?->name }}
+                            </p>
 
                             @if($canScore && $m->team_a_id && $m->team_b_id)
-                                <a href="{{ route('scorer.show', [$tournament, $m]) }}"
-                                   class="px-4 py-2 rounded-xl bg-[#16583D] hover:bg-[#123B2B] text-white text-xs font-bold shadow-sm">
-                                    Anotar puntos
-                                </a>
+                                <div class="flex flex-wrap gap-2">
+                                    <form method="POST" action="{{ route('scorer.quick-winner', [$tournament, $m]) }}">
+                                        @csrf
+                                        <input type="hidden" name="winner_team_id" value="{{ $m->team_a_id }}">
+                                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#16583D] hover:bg-[#123B2B] text-white text-xs font-extrabold shadow-xs">
+                                            Ganó {{ $m->teamA?->name }}
+                                        </button>
+                                    </form>
+                                    <form method="POST" action="{{ route('scorer.quick-winner', [$tournament, $m]) }}">
+                                        @csrf
+                                        <input type="hidden" name="winner_team_id" value="{{ $m->team_b_id }}">
+                                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#123B2B] hover:bg-black text-[#D4AF37] border border-[#D4AF37]/40 text-xs font-extrabold shadow-xs">
+                                            Ganó {{ $m->teamB?->name }}
+                                        </button>
+                                    </form>
+                                </div>
                             @endif
                         </div>
                     </div>
                 @empty
-                    <p class="text-sm opacity-70 py-4 text-center">No hay partidas pendientes o activas en este momento.</p>
+                    <div class="rounded-xl border border-dashed border-[#123B2B]/20 p-4 text-center space-y-2">
+                        <p class="text-sm opacity-75">No hay partidas en mesa ahora mismo.</p>
+                        @if($canTables && $upcomingQueue->isNotEmpty())
+                            <form method="POST" action="{{ route('tables.auto-assign', $tournament) }}">
+                                @csrf
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#16583D] text-white text-xs font-bold">
+                                    Empezar siguientes partidas en mesas libres
+                                </button>
+                            </form>
+                        @endif
+                    </div>
+                @endforelse
+            </div>
+
+            <!-- WHO PLAYS NEXT (CLEAR QUEUE) -->
+            <div class="rounded-2xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-extrabold">Quién juega siguiente (En espera)</h2>
+                    <a href="{{ route('tournaments.live', $tournament) }}" class="text-xs font-bold text-[#16583D] dark:text-[#D4AF37] hover:underline">Ver en vivo</a>
+                </div>
+
+                @forelse($upcomingQueue->take(6) as $idx => $m)
+                    <div class="rounded-xl border border-[#123B2B]/15 dark:border-white/10 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 {{ $idx === 0 ? 'bg-[#D4AF37]/10 border-[#D4AF37]/50' : '' }}">
+                        <div>
+                            <div class="flex items-center gap-2 text-xs">
+                                @if($idx === 0)
+                                    <span class="px-2 py-0.5 rounded bg-[#D4AF37] text-[#123B2B] font-extrabold">SIGUIENTE</span>
+                                @endif
+                                <span class="font-mono font-bold">#{{ $m->match_number }}</span>
+                                <span class="opacity-70">{{ $m->round?->name }}</span>
+                            </div>
+                            <p class="font-bold text-sm mt-0.5">{{ $m->teamA?->name }} vs {{ $m->teamB?->name }}</p>
+                        </div>
+
+                        @if($canScore && $m->team_a_id && $m->team_b_id)
+                            <div class="flex items-center gap-2">
+                                @if($canTables && $tournament->tables->where('status', \App\Enums\TableStatus::Available)->isNotEmpty())
+                                    <form method="POST" action="{{ route('tables.assign', $tournament) }}">
+                                        @csrf
+                                        <input type="hidden" name="match_id" value="{{ $m->id }}">
+                                        <input type="hidden" name="table_id" value="{{ $tournament->tables->where('status', \App\Enums\TableStatus::Available)->first()->id }}">
+                                        <input type="hidden" name="mark_in_play" value="1">
+                                        <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#16583D] text-white text-xs font-bold">
+                                            Pasar a {{ $tournament->tables->where('status', \App\Enums\TableStatus::Available)->first()->name }}
+                                        </button>
+                                    </form>
+                                @endif
+                                <a href="{{ route('scorer.show', [$tournament, $m]) }}" class="px-3 py-2 rounded-xl border text-xs font-semibold">Anotar</a>
+                            </div>
+                        @endif
+                    </div>
+                @empty
+                    <p class="text-sm opacity-70 py-3 text-center">No hay más partidas pendientes en espera.</p>
                 @endforelse
             </div>
 
@@ -197,7 +248,7 @@
                                 <th class="py-2">Pareja</th>
                                 <th class="py-2 text-center">PJ</th>
                                 <th class="py-2 text-center">PG</th>
-                                <th class="py-2 text-center">Ch+</th>
+                                <th class="py-2 text-center">JG</th>
                                 <th class="py-2 text-right">Dif</th>
                             </tr>
                         </thead>

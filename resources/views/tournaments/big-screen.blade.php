@@ -91,9 +91,12 @@
         <h2 class="text-2xl font-extrabold text-[#D4AF37]">Partidas en curso</h2>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <template x-for="m in matches.filter(x => x.status === 'in_progress' || x.status === 'awaiting_confirmation')" :key="m.id">
-                <div class="rounded-3xl bg-[#123B2B] border-2 border-[#D4AF37]/50 p-6 space-y-4">
+                <div class="b40-live-ring rounded-3xl bg-[#123B2B] p-6 space-y-4">
                     <div class="flex justify-between items-center text-lg font-bold text-[#D4AF37]">
-                        <span x-text="m.table_name || ('Partida #' + m.match_number)"></span>
+                        <span class="inline-flex items-center gap-2">
+                            <span class="h-3 w-3 rounded-full bg-red-500 animate-pulse"></span>
+                            <span x-text="'EN VIVO · ' + (m.table_name || ('Partida #' + m.match_number))"></span>
+                        </span>
                         <span x-text="'Juego #' + m.current_chica"></span>
                     </div>
                     <div class="grid grid-cols-11 items-center gap-2 text-center">

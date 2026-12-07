@@ -84,10 +84,13 @@
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <template x-for="m in matches.filter(x => !x.is_bye)" :key="m.id">
             <div class="rounded-2xl border border-[#123B2B]/15 dark:border-white/15 bg-white dark:bg-[#10241B] p-4 shadow-xs space-y-3"
-                 :class="m.status === 'in_progress' ? 'ring-2 ring-[#16583D]' : ''">
+                 :class="m.status === 'in_progress' ? 'b40-live-ring' : ''">
                 <div class="flex items-center justify-between text-xs opacity-75">
                     <span class="font-mono font-bold">#<span x-text="m.match_number"></span> · <span x-text="m.round_name"></span></span>
-                    <span class="font-bold text-[#16583D] dark:text-[#D4AF37]" x-text="m.table_name || m.status_label"></span>
+                    <span class="inline-flex items-center gap-1.5 font-bold" :class="m.status === 'in_progress' ? 'text-red-600 dark:text-red-400' : 'text-[#16583D] dark:text-[#D4AF37]'">
+                        <span x-show="m.status === 'in_progress'" class="h-2 w-2 rounded-full bg-red-500 animate-pulse"></span>
+                        <span x-text="m.status === 'in_progress' ? ('EN VIVO · ' + (m.table_name || '')) : (m.table_name || m.status_label)"></span>
+                    </span>
                 </div>
 
                 <div class="space-y-1.5">

@@ -87,7 +87,7 @@ class TableController extends Controller
     {
         $this->permissions->authorize($tournament, 'manage_tables', $request->user(), null, $request);
 
-        $assigned = $this->scheduler->autoAssignAvailableTables($tournament, $request->user());
+        $assigned = $this->scheduler->autoAssignAvailableTables($tournament, $request->user(), markInPlay: true);
         $count = count($assigned);
 
         return back()->with('status', $count > 0 ? "Se asignaron {$count} mesas disponibles automáticamente." : 'No hay mesas o partidas compatibles disponibles para asignar.');

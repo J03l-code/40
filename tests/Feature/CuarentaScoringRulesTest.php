@@ -8,6 +8,7 @@ use App\Enums\TournamentFormat;
 use App\Exceptions\ScoringConflictException;
 use App\Models\User;
 use App\Services\Scoring\ScoringService;
+use App\Services\Tournament\MatchScheduler;
 use App\Services\Tournament\TournamentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
@@ -156,5 +157,34 @@ class CuarentaScoringRulesTest extends TestCase
         $this->assertSame(MatchStatus::Completed, $match->status);
         $this->assertSame($match->team_a_id, $match->winner_team_id);
         $this->assertSame(2, $match->team_a_chicas);
+    }
+
+    public function test_quick_winner_auto_assigns_next_match_to_freed_table(): void
+    {
+        $owner = User::factory()->create();
+        /** @var TournamentService $tService */
+        $tService = app(TournamentService::class);
+
+        $tournament = $tService->createTournament([
+            'name' => 'Auto Siguiente Mesa',
+            'format' => TournamentFormat::RoundRobin,
+            'tables_count' => 1,
+            'decks_count' => 1,
+        ], $owner)['tournament'];
+
+        for ($i = 1; $i <= 4; $i++) {
+            $tService->addTeam($tournament, "P{$i}A", "P{$i}B", null, null, $owner);
+        }
+        $tService->startTournament($tournament, $owner, 'AUTO-NEXT');
+        app(MatchScheduler::class)->autoAssignAvailableTables($tournament, $owner, markInPlay: true);
+
+        $firstInPlay = $tournament->matches()->where('status', MatchStatus::InProgress->value)->firstOrFail();
+
+        $this->actingAs($owner)->post(route('scorer.quick-winner', [$tournament, $firstInPlay]), [
+            'winner_team_id' => $firstInPlay->team_a_id,
+        ])->assertRedirect(route('tournaments.show', $tournament));
+
+        $this->assertSame(MatchStatus::Completed, $firstInPlay->fresh()->status);
+        $this->assertSame(1, $tournament->matches()->where('status', MatchStatus::InProgress->value)->count());
     }
 }

@@ -9,6 +9,7 @@ use App\Models\TournamentMatch;
 use App\Services\Scoring\MatchResultService;
 use App\Services\Scoring\ScoringService;
 use App\Services\Security\TournamentPermissionService;
+use App\Services\Tournament\MatchScheduler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,7 @@ class ScorerController extends Controller
         private readonly TournamentPermissionService $permissions,
         private readonly ScoringService $scoring,
         private readonly MatchResultService $resultService,
+        private readonly MatchScheduler $scheduler,
     ) {}
 
     public function show(Request $request, Tournament $tournament, TournamentMatch $match): View
@@ -177,11 +179,64 @@ class ScorerController extends Controller
             );
 
             if (! empty($res['match_completed'])) {
+                $nextAssigned = $this->scheduler->autoAssignAvailableTables($tournament->fresh(), $request->user(), markInPlay: true);
+                $nextNote = '';
+                if ($nextAssigned !== []) {
+                    $nm = $nextAssigned[0];
+                    $nextNote = " Siguiente en {$nm->table?->name}: {$nm->teamA?->name} vs {$nm->teamB?->name}.";
+                }
+
                 return redirect()->route('tournaments.show', $tournament)
-                    ->with('status', '¡Resultado final guardado! El ganador avanzó en las llaves y la mesa quedó libre.');
+                    ->with('status', '¡Resultado guardado! El ganador avanzó automáticamente.'.$nextNote);
             }
 
             return back()->with('status', 'Juego guardado. Ya pueden anotar el siguiente juego.');
+        } catch (Throwable $e) {
+            return back()->withErrors(['scorer' => $e->getMessage()]);
+        }
+    }
+
+    public function quickWinner(Request $request, Tournament $tournament, TournamentMatch $match): RedirectResponse
+    {
+        if ($match->tournament_id !== $tournament->id) {
+            abort(404);
+        }
+
+        $member = $this->permissions->authorize($tournament, 'score_matches', $request->user(), $match, $request);
+
+        $validated = $request->validate([
+            'winner_team_id' => ['required', 'integer'],
+            'team_a_points' => ['nullable', 'integer', 'min:0', 'max:200'],
+            'team_b_points' => ['nullable', 'integer', 'min:0', 'max:200'],
+        ]);
+
+        try {
+            $winnerId = (int) $validated['winner_team_id'];
+            $isA = ($winnerId === $match->team_a_id);
+            $ptsA = isset($validated['team_a_points']) ? (int) $validated['team_a_points'] : ($isA ? 40 : 0);
+            $ptsB = isset($validated['team_b_points']) ? (int) $validated['team_b_points'] : ($isA ? 0 : 40);
+
+            $this->scoring->recordFinalResult(
+                match: $match,
+                winnerTeamId: $winnerId,
+                teamAPoints: $ptsA,
+                teamBPoints: $ptsB,
+                teamAChicas: $isA ? $match->chicas_to_win : 0,
+                teamBChicas: $isA ? 0 : $match->chicas_to_win,
+                finalizeFullMatch: true,
+                actor: $request->user(),
+                memberId: $member->id,
+            );
+
+            $nextAssigned = $this->scheduler->autoAssignAvailableTables($tournament->fresh(), $request->user(), markInPlay: true);
+            $winnerName = $isA ? $match->teamA?->name : $match->teamB?->name;
+            $msg = "¡Ganó {$winnerName}!";
+            if ($nextAssigned !== []) {
+                $nm = $nextAssigned[0];
+                $msg .= " Siguiente turno en {$nm->table?->name}: {$nm->teamA?->name} vs {$nm->teamB?->name}.";
+            }
+
+            return redirect()->route('tournaments.show', $tournament)->with('status', $msg);
         } catch (Throwable $e) {
             return back()->withErrors(['scorer' => $e->getMessage()]);
         }

@@ -48,6 +48,22 @@
     background-image: radial-gradient(circle at 20% 20%, rgba(22, 88, 61, 0.55) 0%, rgba(18, 59, 43, 0.96) 75%);
 }
 
+@keyframes b40LiveBorder {
+    0%, 100% {
+        border-color: rgba(239, 68, 68, 0.95);
+        box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.35);
+    }
+    50% {
+        border-color: rgba(239, 68, 68, 0.22);
+        box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.05);
+    }
+}
+
+.b40-live-ring {
+    border: 2px solid #ef4444 !important;
+    animation: b40LiveBorder 1.5s ease-in-out infinite;
+}
+
 @media print {
     .no-print {
         display: none !important;

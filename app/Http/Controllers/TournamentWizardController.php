@@ -333,7 +333,7 @@ class TournamentWizardController extends Controller
         }
 
         $this->tournamentService->startTournament($tournament, $request->user());
-        $this->scheduler->autoAssignAvailableTables($tournament, $request->user());
+        $this->scheduler->autoAssignAvailableTables($tournament, $request->user(), markInPlay: true);
 
         return redirect()->route('tournaments.show', $tournament)
             ->with('status', "¡Listo! Armamos las llaves y asignamos las mesas para \"{$tournament->name}\". ¡A jugar Cuarenta!");
@@ -348,7 +348,7 @@ class TournamentWizardController extends Controller
         }
 
         $this->tournamentService->startTournament($tournament, $request->user());
-        $this->scheduler->autoAssignAvailableTables($tournament, $request->user());
+        $this->scheduler->autoAssignAvailableTables($tournament, $request->user(), markInPlay: true);
 
         return redirect()->route('tournaments.show', $tournament)
             ->with('status', '¡Llaves armadas y mesas asignadas al instante! Ya pueden empezar a anotar.');

@@ -211,7 +211,7 @@ class MatchScheduler
      *
      * @return list<TournamentMatch>
      */
-    public function autoAssignAvailableTables(Tournament $tournament, ?User $actor = null): array
+    public function autoAssignAvailableTables(Tournament $tournament, ?User $actor = null, bool $markInPlay = false): array
     {
         $assigned = [];
         $availableTables = TournamentTable::query()
@@ -247,7 +247,7 @@ class MatchScheduler
             $usedTeams = array_filter([$next->team_a_id, $next->team_b_id]);
             $eligible = $eligible->filter(fn (TournamentMatch $m): bool => ! in_array($m->team_a_id, $usedTeams, true) && ! in_array($m->team_b_id, $usedTeams, true))->values();
 
-            $assigned[] = $this->assignTable($tournament, $next, $table, $actor, markInPlay: false);
+            $assigned[] = $this->assignTable($tournament, $next, $table, $actor, markInPlay: $markInPlay);
             $remainingCapacity--;
         }
 
