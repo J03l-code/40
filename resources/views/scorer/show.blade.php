@@ -219,7 +219,7 @@
                 {{ $match->table?->name ?? 'Sin mesa' }} · {{ $match->round?->name }} · Partida #{{ $match->match_number }}
             </h1>
             <p class="text-xs text-white/75">
-                Objetivo: {{ $target }} pts · Gana el primero a {{ $match->chicas_to_win }} chica(s) (Mejor de {{ $match->best_of }})
+                Objetivo: {{ $target }} pts · Gana el primero a {{ $match->chicas_to_win }} juego(s) (Mejor de {{ $match->best_of }})
             </p>
         </div>
 
@@ -250,14 +250,14 @@
         </div>
     </div>
 
-    <!-- Mode Switcher & Chica Indicator -->
+    <!-- Mode Switcher & Juego Indicator -->
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="inline-flex rounded-xl border border-[#123B2B]/20 dark:border-white/15 bg-white dark:bg-[#10241B] p-1 text-xs font-bold">
             <button type="button" @click="mode = 'regulatory'" :class="mode === 'regulatory' ? 'bg-[#16583D] text-white' : ''" class="px-3 py-1.5 rounded-lg">Modo Reglamentario</button>
             <button type="button" @click="mode = 'quick'" :class="mode === 'quick' ? 'bg-[#16583D] text-white' : ''" class="px-3 py-1.5 rounded-lg">Marcador Rápido</button>
         </div>
         <div class="text-sm font-extrabold">
-            <span x-show="status !== 'completed'">Chica actual #<span x-text="gameNumber"></span></span>
+            <span x-show="status !== 'completed'">Juego actual #<span x-text="gameNumber"></span></span>
             <span x-show="status === 'completed'" class="text-[#16583D] dark:text-[#D4AF37]">Partida Finalizada</span>
         </div>
     </div>
@@ -277,7 +277,7 @@
                         </div>
                         <div class="text-right">
                             <span class="inline-block px-3 py-1 rounded-xl bg-[#D4AF37]/20 text-[#123B2B] dark:text-[#D4AF37] font-extrabold text-sm tabular-nums">
-                                <span x-text="{{ $side['chicasExpr'] }}"></span> / <span x-text="chicasToWin"></span> chicas
+                                <span x-text="{{ $side['chicasExpr'] }}"></span> / <span x-text="chicasToWin"></span> juegos
                             </span>
                         </div>
                     </div>
@@ -376,13 +376,13 @@
         @endif
     </div>
 
-    <!-- Chicas Summary & Recent Events Ledger -->
+    <!-- Juegos Summary & Recent Events Ledger -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div class="rounded-2xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-5 space-y-2">
-            <h3 class="font-bold text-sm">Detalle de chicas</h3>
+            <h3 class="font-bold text-sm">Detalle de juegos</h3>
             <template x-for="g in games" :key="g.game_number">
                 <div class="flex justify-between items-center text-xs py-1.5 border-b border-[#123B2B]/10 dark:border-white/10">
-                    <span class="font-semibold">Chica #<span x-text="g.game_number"></span> <span x-show="g.is_zapatero" class="text-[#D4AF37] font-bold">(Zapatero)</span></span>
+                    <span class="font-semibold">Juego #<span x-text="g.game_number"></span> <span x-show="g.is_zapatero" class="text-[#D4AF37] font-bold">(Zapatero)</span></span>
                     <span class="font-mono font-bold" x-text="g.team_a_points + ' - ' + g.team_b_points"></span>
                 </div>
             </template>
@@ -416,11 +416,11 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block font-bold mb-1">Chicas A</label>
+                    <label class="block font-bold mb-1">Juegos A</label>
                     <input type="number" name="team_a_chicas" value="{{ $match->team_a_chicas }}" min="0" max="10" class="w-full rounded-lg border px-2 py-2 bg-[#F7F7F2] dark:bg-[#0B1B14]">
                 </div>
                 <div>
-                    <label class="block font-bold mb-1">Chicas B</label>
+                    <label class="block font-bold mb-1">Juegos B</label>
                     <input type="number" name="team_b_chicas" value="{{ $match->team_b_chicas }}" min="0" max="10" class="w-full rounded-lg border px-2 py-2 bg-[#F7F7F2] dark:bg-[#0B1B14]">
                 </div>
                 <div class="sm:col-span-2 flex gap-2">

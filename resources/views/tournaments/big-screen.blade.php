@@ -94,12 +94,12 @@
                 <div class="rounded-3xl bg-[#123B2B] border-2 border-[#D4AF37]/50 p-6 space-y-4">
                     <div class="flex justify-between items-center text-lg font-bold text-[#D4AF37]">
                         <span x-text="m.table_name || ('Partida #' + m.match_number)"></span>
-                        <span x-text="'Chica #' + m.current_chica"></span>
+                        <span x-text="'Juego #' + m.current_chica"></span>
                     </div>
                     <div class="grid grid-cols-11 items-center gap-2 text-center">
                         <div class="col-span-4 text-left">
                             <p class="text-2xl font-black truncate" x-text="m.team_a_name"></p>
-                            <p class="text-sm text-[#D4AF37] font-bold" x-text="m.team_a_chicas + ' chicas'"></p>
+                            <p class="text-sm text-[#D4AF37] font-bold" x-text="m.team_a_chicas + ' juegos'"></p>
                         </div>
                         <div class="col-span-3 flex items-center justify-center gap-3">
                             <span class="text-5xl font-black tabular-nums" x-text="m.current_points_a"></span>
@@ -108,7 +108,7 @@
                         </div>
                         <div class="col-span-4 text-right">
                             <p class="text-2xl font-black truncate" x-text="m.team_b_name"></p>
-                            <p class="text-sm text-[#D4AF37] font-bold" x-text="m.team_b_chicas + ' chicas'"></p>
+                            <p class="text-sm text-[#D4AF37] font-bold" x-text="m.team_b_chicas + ' juegos'"></p>
                         </div>
                     </div>
                 </div>

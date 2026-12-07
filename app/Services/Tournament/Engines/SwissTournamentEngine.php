@@ -34,7 +34,7 @@ class SwissTournamentEngine extends AbstractTournamentEngine
             ],
             'cons' => [
                 'Las rondas siguientes dependen de que concluya la ronda anterior.',
-                'Puede requerir desempates (Buchholz / diferencia de chicas) o fase final eliminatoria.',
+                'Puede requerir desempates (Buchholz / diferencia de juegos) o fase final eliminatoria.',
             ],
         ];
     }

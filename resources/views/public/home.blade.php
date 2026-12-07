@@ -60,20 +60,20 @@
                             </span>
                             <h2 class="text-sm font-bold text-white">Copa Fiestas de Quito · Mesa 1</h2>
                         </div>
-                        <span class="text-xs font-mono text-emerald-300">Chica 2 de 3</span>
+                        <span class="text-xs font-mono text-emerald-300">Juego 2 de 3</span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3 text-center">
                         <div class="rounded-xl bg-[#123B2B] p-3.5 border border-white/10">
                             <p class="text-xs text-white/75 truncate font-semibold">Ana y Carlos</p>
                             <p class="text-4xl font-extrabold tabular-nums text-[#F7F7F2] my-1">38</p>
-                            <p class="text-[11px] font-bold text-[#D4AF37]">1 Chica ganada</p>
+                            <p class="text-[11px] font-bold text-[#D4AF37]">1 Juego ganada</p>
                             <p class="mt-1 text-[10px] text-amber-300">En 38: solo vale caída</p>
                         </div>
                         <div class="rounded-xl bg-[#123B2B] p-3.5 border border-white/10">
                             <p class="text-xs text-white/75 truncate font-semibold">María y Luis</p>
                             <p class="text-4xl font-extrabold tabular-nums text-[#F7F7F2] my-1">32</p>
-                            <p class="text-[11px] font-bold text-white/75">0 Chicas ganadas</p>
+                            <p class="text-[11px] font-bold text-white/75">0 Juegos ganadas</p>
                             <p class="mt-1 text-[10px] text-white/50">Sin ronda desde 30</p>
                         </div>
                     </div>

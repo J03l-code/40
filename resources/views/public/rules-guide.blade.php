@@ -13,9 +13,9 @@
         <div class="rounded-2xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-6 space-y-2">
             <h2 class="font-bold text-lg text-[#123B2B] dark:text-[#D4AF37]">Conceptos fundamentales</h2>
             <ul class="text-sm space-y-2 text-[#172E24]/85 dark:text-white/80">
-                <li><strong>Puntos (tantos):</strong> Unidades del marcador dentro de una chica, con objetivo estándar de 40 puntos.</li>
-                <li><strong>Chica:</strong> Juego individual ganado al llegar a los 40 puntos reglamentarios.</li>
-                <li><strong>Enfrentamiento / Partida:</strong> Serie al mejor de 1, 3 o 5 chicas entre dos parejas.</li>
+                <li><strong>Puntos (tantos):</strong> Unidades del marcador dentro de una juego, con objetivo estándar de 40 puntos.</li>
+                <li><strong>Juego:</strong> Juego individual ganado al llegar a los 40 puntos reglamentarios.</li>
+                <li><strong>Enfrentamiento / Partida:</strong> Serie al mejor de 1, 3 o 5 juegos entre dos parejas.</li>
                 <li><strong>Ronda del torneo:</strong> Fase de cruces del campeonato (Preliminares, Cuartos, Semifinal, Final).</li>
                 <li><strong>Ronda (jugada):</strong> Recibir 3 o 4 cartas del mismo número o figura al repartir.</li>
             </ul>
@@ -36,7 +36,7 @@
     <div class="rounded-2xl border border-[#D4AF37]/50 bg-[#D4AF37]/10 p-6 space-y-2">
         <h2 class="font-bold text-lg">Regla del 38 ("38 no juega") y desbordamiento desde 36</h2>
         <p class="text-sm leading-relaxed text-[#172E24]/90 dark:text-white/85">
-            En el perfil tradicional ecuatoriano, cuando una pareja alcanza los <strong>38 puntos</strong>, ni las limpias, ni la ronda, ni el cartón pueden cerrar la chica: únicamente una <strong>Caída válida</strong> permite completar los 40 puntos. Si una pareja está en 36 y consigue una caída y limpia (+4) o cartón válido, el marcador cierra exactamente en 40 puntos (ambas opciones son configurables por el organizador al crear el torneo, y quedan versionadas de forma inmutable).
+            En el perfil tradicional ecuatoriano, cuando una pareja alcanza los <strong>38 puntos</strong>, ni las limpias, ni la ronda, ni el cartón pueden cerrar el juego: únicamente una <strong>Caída válida</strong> permite completar los 40 puntos. Si una pareja está en 36 y consigue una caída y limpia (+4) o cartón válido, el marcador cierra exactamente en 40 puntos (ambas opciones son configurables por el organizador al crear el torneo, y quedan versionadas de forma inmutable).
         </p>
     </div>
 </div>

@@ -110,7 +110,7 @@ class MatchResultService
                 newValues: [
                     'winner_team_id' => $winnerTeamId,
                     'loser_team_id' => $loserTeamId,
-                    'chicas' => "{$lockedMatch->team_a_chicas}-{$lockedMatch->team_b_chicas}",
+                    'juegos' => "{$lockedMatch->team_a_chicas}-{$lockedMatch->team_b_chicas}",
                 ],
             );
 
@@ -118,7 +118,7 @@ class MatchResultService
                 tournament: $tournament,
                 type: 'match_completed',
                 title: "Resultado confirmado · Partida #{$lockedMatch->match_number}",
-                body: "Ganador definido ({$lockedMatch->team_a_chicas} - {$lockedMatch->team_b_chicas} chicas).",
+                body: "Ganador definido ({$lockedMatch->team_a_chicas} - {$lockedMatch->team_b_chicas} juegos).",
                 data: ['match_id' => $lockedMatch->id, 'winner_team_id' => $winnerTeamId],
             );
 

@@ -198,7 +198,7 @@ class ScoringService
                 'version' => $game->version + 1,
             ]);
 
-            // Check if this play won the chica (reached targetPoints)
+            // Check if this play won the juego (reached targetPoints)
             $chicaClosed = false;
             $matchCompleted = false;
 
@@ -228,7 +228,7 @@ class ScoringService
                     $completedMatchToFinalize = $lockedMatch;
                     $winnerIdToFinalize = $teamId;
                 } else {
-                    // Start next chica cleanly
+                    // Start next juego cleanly
                     $this->ensureActiveGame($lockedMatch);
                 }
             } else {
@@ -286,7 +286,7 @@ class ScoringService
             return (int) ($customPoints ?? 0);
         }
 
-        // Rule of 38: from 38 only Caída (or Caída y limpia) can close the chica!
+        // Rule of 38: from 38 only Caída (or Caída y limpia) can close the juego!
         if (
             $mode === 'regulatory'
             && ($rule?->rule_38_only_caida ?? true)
@@ -294,7 +294,7 @@ class ScoringService
             && $currentPoints < $target
             && ! in_array($eventType, [ScoreEventType::Caida, ScoreEventType::CaidaYLimpia], true)
         ) {
-            throw new InvalidArgumentException('Regla del 38: estando en 38 o más, únicamente una Caída válida permite cerrar la chica.');
+            throw new InvalidArgumentException('Regla del 38: estando en 38 o más, únicamente una Caída válida permite cerrar el juego.');
         }
 
         // Rule of 30: Ronda disabled at or above threshold
@@ -381,7 +381,7 @@ class ScoringService
                 ->first();
 
             if (! $lastEvent) {
-                throw new RuntimeException('No hay anotaciones recientes para deshacer en la chica actual.');
+                throw new RuntimeException('No hay anotaciones recientes para deshacer en el juego actual.');
             }
 
             $isTeamA = ($lastEvent->team_id === $lockedMatch->team_a_id);

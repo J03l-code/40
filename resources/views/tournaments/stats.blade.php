@@ -25,7 +25,7 @@
             <p class="text-2xl font-extrabold tabular-nums">{{ $tournament->matches->where('status', \App\Enums\MatchStatus::Completed)->count() }}</p>
         </div>
         <div class="rounded-2xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-4">
-            <p class="text-xs opacity-70 font-bold">Chicas jugadas</p>
+            <p class="text-xs opacity-70 font-bold">Juegos jugadas</p>
             <p class="text-2xl font-extrabold tabular-nums">{{ $tournament->matches->flatMap->games->where('status', 'completed')->count() }}</p>
         </div>
         <div class="rounded-2xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-4">

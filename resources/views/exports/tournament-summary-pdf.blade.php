@@ -55,7 +55,7 @@
     <h2>Enfrentamientos y Resultados</h2>
     <table>
         <thead>
-            <tr><th>#</th><th>Fase</th><th>Pareja A</th><th>Chicas</th><th>Pareja B</th><th>Ganador</th><th>Estado</th></tr>
+            <tr><th>#</th><th>Fase</th><th>Pareja A</th><th>Juegos</th><th>Pareja B</th><th>Ganador</th><th>Estado</th></tr>
         </thead>
         <tbody>
             @foreach($tournament->rounds as $round)

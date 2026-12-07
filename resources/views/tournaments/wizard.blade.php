@@ -92,10 +92,10 @@
                                    class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-3 text-sm font-bold">
                         </div>
                         <div>
-                            <label class="block text-sm font-bold mb-1">Chicas por partido</label>
+                            <label class="block text-sm font-bold mb-1">Juegos por partido</label>
                             <select name="best_of" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-2.5 py-3 text-sm font-semibold">
                                 <option value="3" selected>Mejor de 3</option>
-                                <option value="1">1 chica rápida</option>
+                                <option value="1">1 juego rápido</option>
                             </select>
                         </div>
                     </div>
@@ -445,15 +445,15 @@
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label class="block font-bold mb-1">Puntos objetivo por chica</label>
+                        <label class="block font-bold mb-1">Puntos objetivo por juego</label>
                         <input type="number" name="target_points" value="{{ $r?->target_points ?? 40 }}" min="10" max="100" class="w-full rounded-xl border px-3 py-2 bg-[#F7F7F2] dark:bg-[#0B1B14]">
                     </div>
                     <div>
-                        <label class="block font-bold mb-1">Formato de chicas</label>
+                        <label class="block font-bold mb-1">Formato de juegos</label>
                         <select name="best_of" class="w-full rounded-xl border px-3 py-2 bg-[#F7F7F2] dark:bg-[#0B1B14]">
-                            <option value="1" @selected(($r?->best_of ?? 3) === 1)>1 chica única</option>
-                            <option value="3" @selected(($r?->best_of ?? 3) === 3)>Mejor de 3 chicas (gana 2)</option>
-                            <option value="5" @selected(($r?->best_of ?? 3) === 5)>Mejor de 5 chicas (gana 3)</option>
+                            <option value="1" @selected(($r?->best_of ?? 3) === 1)>1 juego único</option>
+                            <option value="3" @selected(($r?->best_of ?? 3) === 3)>Mejor de 3 juegos (gana 2)</option>
+                            <option value="5" @selected(($r?->best_of ?? 3) === 5)>Mejor de 5 juegos (gana 3)</option>
                         </select>
                     </div>
                     <div>
@@ -510,7 +510,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-2xl bg-[#F7F7F2] dark:bg-[#0B1B14] p-4">
                     <label class="flex items-center gap-2">
                         <input type="checkbox" name="rule_38_only_caida" value="1" @checked($r?->rule_38_only_caida ?? true)>
-                        <span>Regla del 38: desde 38 solo una caída válida cierra la chica</span>
+                        <span>Regla del 38: desde 38 solo una caída válida cierra el juego</span>
                     </label>
                     <label class="flex items-center gap-2">
                         <input type="checkbox" name="allow_overflow_from_36" value="1" @checked($r?->allow_overflow_from_36 ?? true)>
@@ -536,19 +536,19 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold mb-1">Chicas en Semifinal (opcional)</label>
+                        <label class="block text-xs font-bold mb-1">Juegos en Semifinal (opcional)</label>
                         <select name="semifinal_best_of" class="w-full rounded-lg border px-3 py-2 bg-[#F7F7F2] dark:bg-[#0B1B14]">
                             <option value="">Usar regla general</option>
-                            <option value="1" @selected(($r?->phase_rules['semifinal']['best_of'] ?? null) === 1)>1 chica</option>
+                            <option value="1" @selected(($r?->phase_rules['semifinal']['best_of'] ?? null) === 1)>1 juego</option>
                             <option value="3" @selected(($r?->phase_rules['semifinal']['best_of'] ?? null) === 3)>Mejor de 3</option>
                             <option value="5" @selected(($r?->phase_rules['semifinal']['best_of'] ?? null) === 5)>Mejor de 5</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold mb-1">Chicas en Final (opcional)</label>
+                        <label class="block text-xs font-bold mb-1">Juegos en Final (opcional)</label>
                         <select name="final_best_of" class="w-full rounded-lg border px-3 py-2 bg-[#F7F7F2] dark:bg-[#0B1B14]">
                             <option value="">Usar regla general</option>
-                            <option value="1" @selected(($r?->phase_rules['final']['best_of'] ?? null) === 1)>1 chica</option>
+                            <option value="1" @selected(($r?->phase_rules['final']['best_of'] ?? null) === 1)>1 juego</option>
                             <option value="3" @selected(($r?->phase_rules['final']['best_of'] ?? null) === 3)>Mejor de 3</option>
                             <option value="5" @selected(($r?->phase_rules['final']['best_of'] ?? null) === 5)>Mejor de 5</option>
                         </select>
@@ -639,7 +639,7 @@
                         <h3 class="font-bold">Resumen de reglamento y recursos</h3>
                         <ul class="space-y-1 text-xs opacity-85">
                             <li>Modalidad: <strong>{{ $tournament->format->label() }}</strong></li>
-                            <li>Objetivo: <strong>{{ $tournament->activeRule?->target_points ?? 40 }} pts</strong> · Mejor de <strong>{{ $tournament->activeRule?->best_of ?? 3 }} chicas</strong></li>
+                            <li>Objetivo: <strong>{{ $tournament->activeRule?->target_points ?? 40 }} pts</strong> · Mejor de <strong>{{ $tournament->activeRule?->best_of ?? 3 }} juegos</strong></li>
                             <li>Regla del 38 (solo caída): <strong>{{ ($tournament->activeRule?->rule_38_only_caida ?? true) ? 'Activa' : 'Desactivada' }}</strong></li>
                             <li>Mesas (barajas): <strong>{{ $tournament->tables->count() }}</strong> mesas / <strong>{{ $tournament->decks_count }}</strong> barajas (máx. {{ $reviewEstimate['effective_simultaneous_slots'] }} simultáneas)</li>
                             @if(isset($reviewEstimate['byes']) && $reviewEstimate['byes'] > 0)

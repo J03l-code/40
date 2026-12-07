@@ -35,7 +35,7 @@ class TournamentExportService
 
             if ($section === 'standings' || $section === 'all') {
                 fputcsv($out, ['=== CLASIFICACIÓN OFICIAL ===']);
-                fputcsv($out, ['Pos', 'Pareja', 'PJ', 'PG', 'PP', 'BYE', 'Chicas +', 'Chicas -', 'Pts +', 'Pts -', 'Dif Pts', '% Vict']);
+                fputcsv($out, ['Pos', 'Pareja', 'PJ', 'PG', 'PP', 'BYE', 'Juegos +', 'Juegos -', 'Pts +', 'Pts -', 'Dif Pts', '% Vict']);
                 foreach ($tournament->standings()->with('team')->orderBy('position')->get() as $st) {
                     fputcsv($out, [
                         $st->position,
@@ -57,7 +57,7 @@ class TournamentExportService
 
             if ($section === 'matches' || $section === 'all') {
                 fputcsv($out, ['=== CALENDARIO Y RESULTADOS ===']);
-                fputcsv($out, ['#', 'Fase', 'Mesa', 'Pareja A', 'Chicas A', 'Chicas B', 'Pareja B', 'Ganador', 'Estado']);
+                fputcsv($out, ['#', 'Fase', 'Mesa', 'Pareja A', 'Juegos A', 'Juegos B', 'Pareja B', 'Ganador', 'Estado']);
                 foreach ($tournament->matches()->with(['round', 'table', 'teamA', 'teamB', 'winner'])->orderBy('match_number')->get() as $m) {
                     fputcsv($out, [
                         $m->match_number,
@@ -96,7 +96,7 @@ class TournamentExportService
         $writer->addRow(Row::fromValues(['Campeonato', $tournament->name, 'Código', $tournament->access_code]));
         $writer->addRow(Row::fromValues(['Modalidad', $tournament->format->label(), 'Estado', $tournament->status->label()]));
         $writer->addRow(Row::fromValues([]));
-        $writer->addRow(Row::fromValues(['Posición', 'Pareja', 'PJ', 'PG', 'PP', 'BYE', 'Chicas +', 'Chicas -', 'Pts +', 'Pts -', 'Dif Pts', '% Victorias']));
+        $writer->addRow(Row::fromValues(['Posición', 'Pareja', 'PJ', 'PG', 'PP', 'BYE', 'Juegos +', 'Juegos -', 'Pts +', 'Pts -', 'Dif Pts', '% Victorias']));
 
         /** @var TournamentStanding $st */
         foreach ($tournament->standings()->with('team')->orderBy('position')->get() as $st) {
@@ -119,7 +119,7 @@ class TournamentExportService
         // Sheet 2: Enfrentamientos
         $sheet2 = $writer->addNewSheetAndMakeItCurrent();
         $sheet2->setName('Enfrentamientos');
-        $writer->addRow(Row::fromValues(['#', 'Ronda', 'Mesa', 'Pareja A', 'Chicas A', 'Chicas B', 'Pareja B', 'Pts A', 'Pts B', 'Ganador', 'Estado']));
+        $writer->addRow(Row::fromValues(['#', 'Ronda', 'Mesa', 'Pareja A', 'Juegos A', 'Juegos B', 'Pareja B', 'Pts A', 'Pts B', 'Ganador', 'Estado']));
 
         /** @var TournamentMatch $m */
         foreach ($tournament->matches()->with(['round', 'table', 'teamA', 'teamB', 'winner'])->orderBy('match_number')->get() as $m) {

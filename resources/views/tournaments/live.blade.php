@@ -108,7 +108,7 @@
                 </div>
 
                 <div class="text-[11px] flex justify-between opacity-75 pt-1 border-t border-[#123B2B]/10 dark:border-white/10">
-                    <span x-text="m.status === 'in_progress' ? ('Chica #' + m.current_chica) : m.status_label"></span>
+                    <span x-text="m.status === 'in_progress' ? ('Juego #' + m.current_chica) : m.status_label"></span>
                     <span x-show="m.winner_name" class="font-bold text-[#16583D] dark:text-[#D4AF37]" x-text="'Ganó: ' + m.winner_name"></span>
                 </div>
             </div>
@@ -127,7 +127,7 @@
                         <th class="py-2 text-center">PJ</th>
                         <th class="py-2 text-center">PG</th>
                         <th class="py-2 text-center">PP</th>
-                        <th class="py-2 text-center">Chicas</th>
+                        <th class="py-2 text-center">Juegos</th>
                         <th class="py-2 text-right">Dif Pts</th>
                     </tr>
                 </thead>
