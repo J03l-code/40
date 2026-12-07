@@ -135,7 +135,7 @@
 
                 <div class="rounded-2xl bg-[#16583D]/10 border border-[#16583D]/25 p-4 text-xs space-y-1">
                     <p class="font-bold text-[#123B2B] dark:text-[#D4AF37]">Reglas que se aplican automáticamente:</p>
-                    <p>A 40 puntos · Caída +2 · Limpia +2 · Caída y limpia +4 · Ronda +2 (hasta 30) · En 38 solo vale caída. Luego puedes editar cualquier detalle si hace falta.</p>
+                    <p>A 40 puntos · Caída +2 · Limpia +2 · Caída y limpia +2 · Ronda +2 (hasta 30) · En 38 solo vale caída. Luego puedes editar cualquier detalle si hace falta.</p>
                 </div>
 
                 <div class="flex justify-end">
