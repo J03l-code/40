@@ -10,7 +10,55 @@
     $pct = $tournament->progressPercentage();
 @endphp
 
-<div class="space-y-6">
+<div class="space-y-6"
+     x-data="{
+         winModal: {
+             open: false,
+             actionUrl: '',
+             teamAId: null,
+             teamBId: null,
+             teamAName: '',
+             teamBName: '',
+             winnerId: null,
+             winnerName: '',
+             loserName: '',
+             pointsA: 40,
+             pointsB: 0,
+             chicasA: 2,
+             chicasB: 0,
+             chicasToWin: 2,
+             bestOf: 3
+         },
+         openWinnerModal(cfg) {
+             const isA = cfg.winnerId === cfg.teamAId;
+             this.winModal = {
+                 open: true,
+                 actionUrl: cfg.actionUrl,
+                 teamAId: cfg.teamAId,
+                 teamBId: cfg.teamBId,
+                 teamAName: cfg.teamAName,
+                 teamBName: cfg.teamBName,
+                 winnerId: cfg.winnerId,
+                 winnerName: isA ? cfg.teamAName : cfg.teamBName,
+                 loserName: isA ? cfg.teamBName : cfg.teamAName,
+                 pointsA: isA ? 40 : 20,
+                 pointsB: isA ? 20 : 40,
+                 chicasA: isA ? cfg.chicasToWin : 0,
+                 chicasB: isA ? 0 : cfg.chicasToWin,
+                 chicasToWin: cfg.chicasToWin,
+                 bestOf: cfg.bestOf
+             };
+         },
+         setPresetGames(wGames, lGames) {
+             if (this.winModal.winnerId === this.winModal.teamAId) {
+                 this.winModal.chicasA = wGames;
+                 this.winModal.chicasB = lGames;
+             } else {
+                 this.winModal.chicasB = wGames;
+                 this.winModal.chicasA = lGames;
+             }
+         }
+     }">
     <!-- Tournament Header Card -->
     <div class="felt-surface rounded-3xl p-6 sm:p-8 text-[#F7F7F2] shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div class="space-y-2">
@@ -124,20 +172,34 @@
 
                             @if($canScore && $m->team_a_id && $m->team_b_id)
                                 <div class="flex flex-wrap gap-2">
-                                    <form method="POST" action="{{ route('scorer.quick-winner', [$tournament, $m]) }}">
-                                        @csrf
-                                        <input type="hidden" name="winner_team_id" value="{{ $m->team_a_id }}">
-                                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#16583D] hover:bg-[#123B2B] text-white text-xs font-extrabold shadow-xs">
-                                            Ganó {{ $m->teamA?->name }}
-                                        </button>
-                                    </form>
-                                    <form method="POST" action="{{ route('scorer.quick-winner', [$tournament, $m]) }}">
-                                        @csrf
-                                        <input type="hidden" name="winner_team_id" value="{{ $m->team_b_id }}">
-                                        <button type="submit" class="px-4 py-2 rounded-xl bg-[#123B2B] hover:bg-black text-[#D4AF37] border border-[#D4AF37]/40 text-xs font-extrabold shadow-xs">
-                                            Ganó {{ $m->teamB?->name }}
-                                        </button>
-                                    </form>
+                                    <button type="button"
+                                            @click="openWinnerModal({
+                                                actionUrl: '{{ route('scorer.quick-winner', [$tournament, $m]) }}',
+                                                teamAId: {{ $m->team_a_id }},
+                                                teamBId: {{ $m->team_b_id }},
+                                                teamAName: @js($m->teamA?->name),
+                                                teamBName: @js($m->teamB?->name),
+                                                winnerId: {{ $m->team_a_id }},
+                                                chicasToWin: {{ $m->chicas_to_win }},
+                                                bestOf: {{ $m->best_of }}
+                                            })"
+                                            class="px-4 py-2 rounded-xl bg-[#16583D] hover:bg-[#123B2B] text-white text-xs font-extrabold shadow-xs">
+                                        Ganó {{ $m->teamA?->name }}
+                                    </button>
+                                    <button type="button"
+                                            @click="openWinnerModal({
+                                                actionUrl: '{{ route('scorer.quick-winner', [$tournament, $m]) }}',
+                                                teamAId: {{ $m->team_a_id }},
+                                                teamBId: {{ $m->team_b_id }},
+                                                teamAName: @js($m->teamA?->name),
+                                                teamBName: @js($m->teamB?->name),
+                                                winnerId: {{ $m->team_b_id }},
+                                                chicasToWin: {{ $m->chicas_to_win }},
+                                                bestOf: {{ $m->best_of }}
+                                            })"
+                                            class="px-4 py-2 rounded-xl bg-[#123B2B] hover:bg-black text-[#D4AF37] border border-[#D4AF37]/40 text-xs font-extrabold shadow-xs">
+                                        Ganó {{ $m->teamB?->name }}
+                                    </button>
                                 </div>
                             @endif
                         </div>
@@ -315,6 +377,73 @@
                     @endif
                 </div>
             @endif
+        </div>
+    </div>
+
+    <!-- VISUAL SCORE MODAL ("¿Cuánto a cuánto quedaron?") -->
+    <div x-show="winModal.open" x-cloak
+         class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4"
+         @keydown.escape.window="winModal.open = false">
+        <div class="w-full max-w-md rounded-3xl border border-[#D4AF37]/40 bg-white dark:bg-[#10241B] p-6 shadow-2xl space-y-5"
+             @click.outside="winModal.open = false">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#16583D]/15 text-[#16583D] dark:text-[#D4AF37] text-[11px] font-extrabold uppercase">Registrar marcador final</span>
+                    <h3 class="text-xl font-extrabold mt-1">Ganó: <span class="text-[#16583D] dark:text-[#D4AF37]" x-text="winModal.winnerName"></span></h3>
+                    <p class="text-xs opacity-75">Indica cuánto a cuánto quedaron para que quede guardado en las estadísticas.</p>
+                </div>
+                <button type="button" @click="winModal.open = false" class="p-1.5 rounded-lg hover:bg-black/10 text-sm font-bold">&times;</button>
+            </div>
+
+            <form method="POST" :action="winModal.actionUrl" class="space-y-4">
+                @csrf
+                <input type="hidden" name="winner_team_id" :value="winModal.winnerId">
+
+                <!-- Quick Games Preset -->
+                <div class="space-y-1.5" x-show="winModal.bestOf > 1">
+                    <p class="text-xs font-bold">Marcador en juegos (Mejor de <span x-text="winModal.bestOf"></span>)</p>
+                    <div class="flex flex-wrap gap-2">
+                        <template x-if="winModal.bestOf === 3">
+                            <div class="flex gap-2 w-full">
+                                <button type="button" @click="setPresetGames(2, 0)" class="flex-1 py-2 rounded-xl border text-xs font-extrabold hover:bg-[#16583D]/10" :class="(winModal.winnerId === winModal.teamAId ? winModal.chicasA === 2 && winModal.chicasB === 0 : winModal.chicasB === 2 && winModal.chicasA === 0) ? 'bg-[#16583D] text-white border-[#16583D]' : ''">2 - 0</button>
+                                <button type="button" @click="setPresetGames(2, 1)" class="flex-1 py-2 rounded-xl border text-xs font-extrabold hover:bg-[#16583D]/10" :class="(winModal.winnerId === winModal.teamAId ? winModal.chicasA === 2 && winModal.chicasB === 1 : winModal.chicasB === 2 && winModal.chicasA === 1) ? 'bg-[#16583D] text-white border-[#16583D]' : ''">2 - 1</button>
+                            </div>
+                        </template>
+                        <template x-if="winModal.bestOf === 5">
+                            <div class="flex gap-2 w-full">
+                                <button type="button" @click="setPresetGames(3, 0)" class="flex-1 py-2 rounded-xl border text-xs font-extrabold">3 - 0</button>
+                                <button type="button" @click="setPresetGames(3, 1)" class="flex-1 py-2 rounded-xl border text-xs font-extrabold">3 - 1</button>
+                                <button type="button" @click="setPresetGames(3, 2)" class="flex-1 py-2 rounded-xl border text-xs font-extrabold">3 - 2</button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- Points Inputs -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="rounded-2xl p-3 border" :class="winModal.winnerId === winModal.teamAId ? 'border-[#16583D] bg-[#16583D]/10' : 'bg-[#F7F7F2] dark:bg-[#0B1B14]'">
+                        <p class="text-xs font-bold truncate mb-1" x-text="winModal.teamAName"></p>
+                        <label class="block text-[11px] opacity-75">Puntos</label>
+                        <input type="number" name="team_a_points" x-model.number="winModal.pointsA" min="0" max="200" required
+                               class="w-full mt-0.5 rounded-xl border px-2 py-2 text-xl font-black text-center tabular-nums bg-white dark:bg-[#10241B]">
+                        <input type="hidden" name="team_a_chicas" :value="winModal.chicasA">
+                    </div>
+                    <div class="rounded-2xl p-3 border" :class="winModal.winnerId === winModal.teamBId ? 'border-[#16583D] bg-[#16583D]/10' : 'bg-[#F7F7F2] dark:bg-[#0B1B14]'">
+                        <p class="text-xs font-bold truncate mb-1" x-text="winModal.teamBName"></p>
+                        <label class="block text-[11px] opacity-75">Puntos</label>
+                        <input type="number" name="team_b_points" x-model.number="winModal.pointsB" min="0" max="200" required
+                               class="w-full mt-0.5 rounded-xl border px-2 py-2 text-xl font-black text-center tabular-nums bg-white dark:bg-[#10241B]">
+                        <input type="hidden" name="team_b_chicas" :value="winModal.chicasB">
+                    </div>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" @click="winModal.open = false" class="px-4 py-3 rounded-xl border text-sm font-bold">Cancelar</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-[#16583D] hover:bg-[#123B2B] text-white font-extrabold text-sm shadow-sm">
+                        Guardar y pasar al siguiente
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

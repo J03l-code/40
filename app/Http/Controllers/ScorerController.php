@@ -208,6 +208,8 @@ class ScorerController extends Controller
             'winner_team_id' => ['required', 'integer'],
             'team_a_points' => ['nullable', 'integer', 'min:0', 'max:200'],
             'team_b_points' => ['nullable', 'integer', 'min:0', 'max:200'],
+            'team_a_chicas' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'team_b_chicas' => ['nullable', 'integer', 'min:0', 'max:10'],
         ]);
 
         try {
@@ -215,14 +217,16 @@ class ScorerController extends Controller
             $isA = ($winnerId === $match->team_a_id);
             $ptsA = isset($validated['team_a_points']) ? (int) $validated['team_a_points'] : ($isA ? 40 : 0);
             $ptsB = isset($validated['team_b_points']) ? (int) $validated['team_b_points'] : ($isA ? 0 : 40);
+            $chA = isset($validated['team_a_chicas']) ? (int) $validated['team_a_chicas'] : ($isA ? $match->chicas_to_win : 0);
+            $chB = isset($validated['team_b_chicas']) ? (int) $validated['team_b_chicas'] : ($isA ? 0 : $match->chicas_to_win);
 
             $this->scoring->recordFinalResult(
                 match: $match,
                 winnerTeamId: $winnerId,
                 teamAPoints: $ptsA,
                 teamBPoints: $ptsB,
-                teamAChicas: $isA ? $match->chicas_to_win : 0,
-                teamBChicas: $isA ? 0 : $match->chicas_to_win,
+                teamAChicas: $chA,
+                teamBChicas: $chB,
                 finalizeFullMatch: true,
                 actor: $request->user(),
                 memberId: $member->id,

@@ -68,7 +68,8 @@
             </div>
 
             <!-- QUICK SETUP (1 STEP) -->
-            <form x-show="mode === 'quick'" method="POST" action="{{ route('tournaments.quick-launch') }}" class="space-y-5">
+            <form x-show="mode === 'quick'" method="POST" action="{{ route('tournaments.quick-launch') }}" class="space-y-5"
+                  x-data="{ qFormat: 'single_elimination', qBestOf: '3' }">
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
@@ -79,7 +80,7 @@
 
                     <div>
                         <label class="block text-sm font-bold mb-1">¿Cómo quieren jugar? *</label>
-                        <select name="quick_format" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-3 text-sm font-semibold">
+                        <select name="quick_format" x-model="qFormat" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-3 text-sm font-semibold">
                             <option value="single_elimination" selected>El que pierde sale (Llaves simples)</option>
                             <option value="round_robin">Todos contra todos (Liga)</option>
                         </select>
@@ -93,11 +94,34 @@
                         </div>
                         <div>
                             <label class="block text-sm font-bold mb-1">Juegos por partido</label>
-                            <select name="best_of" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-2.5 py-3 text-sm font-semibold">
-                                <option value="3" selected>Mejor de 3</option>
-                                <option value="1">1 juego rápido</option>
+                            <select name="best_of" x-model="qBestOf" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-2.5 py-3 text-sm font-semibold">
+                                <option value="3" selected>Mejor de 3 (gana 2)</option>
+                                <option value="1">1 juego único</option>
                             </select>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Plain-Language Guide for What They Selected -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="rounded-2xl border border-[#16583D]/30 bg-[#16583D]/10 p-3.5 space-y-1">
+                        <p class="font-extrabold text-[#123B2B] dark:text-[#D4AF37]" x-text="qFormat === 'single_elimination' ? '¿Qué significa «El que pierde sale»?' : '¿Qué significa «Todos contra todos»?'"></p>
+                        <p x-show="qFormat === 'single_elimination'" class="opacity-85">
+                            Si una pareja pierde, queda eliminada. El ganador avanza hasta la Final. Es el modo más rápido. Si son número impar, una pareja descansa en la primera ronda por sorteo.
+                        </p>
+                        <p x-show="qFormat === 'round_robin'" class="opacity-85">
+                            Todas las parejas juegan contra todas una vez. Nadie sale eliminado rápido y gana quien acumule más victorias en la tabla. Toma más tiempo porque se juegan más partidas.
+                        </p>
+                    </div>
+
+                    <div class="rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 p-3.5 space-y-1">
+                        <p class="font-extrabold text-[#123B2B] dark:text-[#D4AF37]" x-text="qBestOf === '3' ? '¿Qué significa «Mejor de 3» (al que gane 2)?' : '¿Qué significa «1 juego único»?'"></p>
+                        <p x-show="qBestOf === '3'" class="opacity-85">
+                            Para ganar el partido hay que ganar <strong>2 juegos de 40 puntos</strong> (ej. 2-0 o 2-1). Si quedan 1 a 1, juegan un tercer desempate. (En otros lados le dicen "a dos de tres").
+                        </p>
+                        <p x-show="qBestOf === '1'" class="opacity-85">
+                            Cada enfrentamiento se decide en <strong>un solo juego a 40 puntos</strong>. El primero que llega a 40 gana de inmediato. Ideal para torneos muy rápidos.
+                        </p>
                     </div>
                 </div>
 
@@ -375,14 +399,25 @@
 
             <form method="POST" action="{{ route('tournaments.wizard.update', [$tournament, 3]) }}" class="space-y-5">
                 @csrf
+                @php
+                    $formatDescriptions = [
+                        'single_elimination' => 'El que pierde sale. Rápido y directo hasta la Final.',
+                        'round_robin' => 'Todas las parejas juegan contra todas. Gana quien más partidos sume.',
+                        'swiss' => 'Todos juegan varias rondas contra rivales de puntaje parecido, sin eliminación temprana.',
+                        'group_stage' => 'Primero grupos todos contra todos y luego llaves finales con los mejores.',
+                        'double_elimination' => 'Nadie sale con 1 derrota: pasan a perdedores y solo salen con 2 derrotas.',
+                        'custom' => 'Grupos configurables con mejores segundos y terceros hacia llaves.',
+                    ];
+                @endphp
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     @foreach(\App\Enums\TournamentFormat::cases() as $fm)
-                        <label class="cursor-pointer rounded-2xl border p-4 transition-colors"
+                        <label class="cursor-pointer rounded-2xl border p-4 transition-colors space-y-1"
                                :class="format === '{{ $fm->value }}' ? 'border-[#16583D] bg-[#16583D]/10 ring-2 ring-[#16583D]/30' : 'border-[#123B2B]/15 dark:border-white/10'">
                             <div class="flex items-center gap-2">
                                 <input type="radio" name="format" value="{{ $fm->value }}" x-model="format">
                                 <span class="font-bold text-sm">{{ $fm->label() }}</span>
                             </div>
+                            <p class="text-[11px] opacity-75 pl-5">{{ $formatDescriptions[$fm->value] ?? '' }}</p>
                         </label>
                     @endforeach
                 </div>
