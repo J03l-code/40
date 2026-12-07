@@ -1,0 +1,141 @@
+openapi: 3.1.0
+info:
+  title: B40 Torneos de Cuarenta API
+  version: 1.0.0
+  description: API interna y externa versionada para gestión de torneos del Cuarenta ecuatoriano.
+servers:
+  - url: /api/v1
+paths:
+  /health:
+    get:
+      summary: Estado de la API
+      responses:
+        '200':
+          description: Servicio operativo
+  /tournaments:
+    post:
+      summary: Crear un campeonato
+      responses:
+        '201':
+          description: Torneo creado
+  /tournaments/{tournament}:
+    get:
+      summary: Consultar torneo
+      parameters:
+        - name: tournament
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Detalle del torneo
+        '403':
+          description: Acceso denegado
+    patch:
+      summary: Actualizar torneo
+      responses:
+        '200':
+          description: Torneo actualizado
+  /tournaments/{tournament}/teams:
+    post:
+      summary: Registrar pareja
+      responses:
+        '201':
+          description: Pareja registrada
+  /tournaments/{tournament}/teams/import:
+    post:
+      summary: Importación masiva de parejas
+      responses:
+        '200':
+          description: Resumen de importación
+  /tournaments/{tournament}/brackets/preview:
+    post:
+      summary: Vista previa matemática de llaves
+      responses:
+        '200':
+          description: Plan de llaves generado
+  /tournaments/{tournament}/brackets/confirm:
+    post:
+      summary: Persistir llaves confirmadas
+      responses:
+        '200':
+          description: Cuadro guardado
+  /tournaments/{tournament}/brackets/reorganize:
+    post:
+      summary: Bloquear partidas en curso y reorganizar pendientes
+      responses:
+        '200':
+          description: Reorganización aplicada
+  /tournaments/{tournament}/start:
+    post:
+      summary: Iniciar campeonato
+      responses:
+        '200':
+          description: Torneo en curso
+  /tournaments/{tournament}/matches:
+    get:
+      summary: Listar enfrentamientos paginados
+      responses:
+        '200':
+          description: Lista de enfrentamientos
+  /tournaments/{tournament}/matches/{match}/start:
+    post:
+      summary: Asignar mesa y poner partida en juego
+      responses:
+        '200':
+          description: Partida iniciada
+  /tournaments/{tournament}/matches/{match}/score:
+    post:
+      summary: Registrar puntuación idempotente con control de versión
+      responses:
+        '200':
+          description: Anotación registrada
+        '409':
+          description: Conflicto de versión concurrente
+        '422':
+          description: Violación de reglamento o datos inválidos
+  /tournaments/{tournament}/matches/{match}/correct:
+    post:
+      summary: Corrección administrativa auditada
+      responses:
+        '200':
+          description: Resultado corregido o confirmación de dependencias requerida
+  /tournaments/{tournament}/matches/{match}/confirm:
+    post:
+      summary: Confirmar resultado pendiente
+      responses:
+        '200':
+          description: Resultado confirmado
+  /tournaments/{tournament}/standings:
+    get:
+      summary: Tabla de posiciones
+      responses:
+        '200':
+          description: Clasificación oficial
+  /tournaments/{tournament}/tables/assign:
+    post:
+      summary: Asignar mesa a enfrentamiento
+      responses:
+        '200':
+          description: Mesa asignada
+  /tournaments/{tournament}/updates:
+    get:
+      summary: Consulta incremental optimizada con ETag y version
+      responses:
+        '200':
+          description: Estado actualizado
+        '304':
+          description: Sin cambios respecto al ETag/version enviado
+  /tournaments/{tournament}/finish:
+    post:
+      summary: Evaluar finalización del campeonato
+      responses:
+        '200':
+          description: Campeonato finalizado
+  /tournaments/{tournament}/export:
+    get:
+      summary: Exportar torneo (csv, xlsx, pdf)
+      responses:
+        '200':
+          description: Archivo descargable
