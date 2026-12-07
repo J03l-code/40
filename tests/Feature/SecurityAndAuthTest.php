@@ -61,4 +61,21 @@ class SecurityAndAuthTest extends TestCase
         $this->assertSame($user->id, $tournament->fresh()->owner_user_id);
         $this->assertNull($tournament->fresh()->guest_token_hash);
     }
+
+    public function test_spanish_validation_messages_render_cleanly(): void
+    {
+        $res = $this->post('/registrarse', [
+            'name' => 'A',
+            'email' => 'test@b40.ec',
+            'password' => 'abc',
+            'password_confirmation' => 'abc',
+            'terms' => '1',
+        ]);
+
+        $res->assertSessionHasErrors(['name', 'password']);
+        $errors = session('errors')->all();
+        foreach ($errors as $msg) {
+            $this->assertStringNotContainsString('validation.', $msg);
+        }
+    }
 }
