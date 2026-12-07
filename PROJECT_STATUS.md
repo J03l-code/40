@@ -14,13 +14,14 @@
 - [x] Fase 9: Seguridad OWASP, Privacidad Ecuador, Optimización y Panel Superadministrador.
 - [x] Fase 10: 43 pruebas automatizadas aprobadas (1,442 aserciones), Pint limpio, Vite compilado y documentación completa en `/docs`.
 - [x] Fase 11: Scripts y guías de despliegue/respaldo en Hostinger preparados (`/deploy`, `/docs/DESPLIEUE_HOSTINGER.md`, `.env.production.example`).
-- [ ] Fase 12: Subida al repositorio remoto de GitHub (pendiente de URL del repositorio del usuario) y despliegue final en Hostinger.
+- [x] Fase 12: Subido a GitHub (`J03l-code/40`) y desplegado en producción en `https://40.jiyanedesign.com` con MariaDB 11.8.9, HTTPS activo, `.env` fuera de `public_html` y caché de producción habilitado.
 
 ## Pruebas Aprobadas
 - `php artisan test --compact`: **43/43 aprobadas (1,442 aserciones, 0 fallos)**.
 - `php vendor/bin/pint --format agent`: **passed**.
 - `npm run build`: **compilación exitosa en 392 ms**.
+- Verificación HTTPS en producción (`https://40.jiyanedesign.com`): `/`, `/up`, `/api/v1/health`, `/manifest.webmanifest`, `/reglamento-cuarenta`, `/unirse` en HTTP `200`; `/.env` protegido (`403`).
 
 ## Próximos Pasos
-1. Vincular el repositorio remoto de GitHub (`git remote add origin <URL>`) y ejecutar `git push -u origin main`.
-2. Configurar `.env` y MariaDB en staging/producción de Hostinger siguiendo `docs/DESPLIEUE_HOSTINGER.md`.
+1. Rotar la contraseña de MySQL en Hostinger hPanel y actualizar `.env` del servidor (ya que fue visible en la captura inicial).
+2. Promover la cuenta personal del administrador a superadministrador por SSH una vez registrada en `https://40.jiyanedesign.com/registrarse`.

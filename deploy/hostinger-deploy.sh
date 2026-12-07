@@ -7,10 +7,11 @@ if [ ! -f ".env" ]; then
   exit 1
 fi
 
-composer install --no-dev --optimize-autoloader --no-interaction
+composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+php artisan package:discover --ansi
 php artisan migrate --force
 php artisan db:seed --class=AppSettingsSeeder --force
-php artisan storage:link || true
+ln -sfn "$(pwd)/storage/app/public" "$(pwd)/public/storage"
 php artisan optimize:clear
 php artisan config:cache
 php artisan route:cache
