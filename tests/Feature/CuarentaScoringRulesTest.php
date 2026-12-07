@@ -33,6 +33,7 @@ class CuarentaScoringRulesTest extends TestCase
             'decks_count' => 1,
             'rules' => [
                 'best_of' => 3,
+                'caida_y_limpia_points' => 4,
                 'rule_38_only_caida' => true,
                 'ronda_disabled_from_points' => 30,
                 'allow_overflow_from_36' => true,

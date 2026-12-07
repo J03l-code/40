@@ -511,7 +511,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold mb-1">Caída y limpia</label>
-                        <input type="number" name="caida_y_limpia_points" value="{{ $r?->caida_y_limpia_points ?? 4 }}" class="w-full rounded-lg border px-2.5 py-2 bg-[#F7F7F2] dark:bg-[#0B1B14]">
+                        <input type="number" name="caida_y_limpia_points" value="{{ $r?->caida_y_limpia_points ?? 2 }}" class="w-full rounded-lg border px-2.5 py-2 bg-[#F7F7F2] dark:bg-[#0B1B14]">
                     </div>
                     <div>
                         <label class="block text-xs font-bold mb-1">Ronda (3)</label>
@@ -519,7 +519,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold mb-1">Ronda (4)</label>
-                        <input type="number" name="ronda_four_cards_points" value="{{ $r?->ronda_four_cards_points ?? 4 }}" class="w-full rounded-lg border px-2.5 py-2 bg-[#F7F7F2] dark:bg-[#0B1B14]">
+                        <input type="number" name="ronda_four_cards_points" value="{{ $r?->ronda_four_cards_points ?? 2 }}" class="w-full rounded-lg border px-2.5 py-2 bg-[#F7F7F2] dark:bg-[#0B1B14]">
                     </div>
                 </div>
 

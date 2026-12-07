@@ -385,7 +385,7 @@
                         </button>
                         <button type="button" @click="sendScore({{ $side['team']->id }}, 'caida_y_limpia')" :disabled="busy"
                                 class="col-span-2 py-3 rounded-xl bg-[#123B2B] hover:bg-black text-[#D4AF37] font-extrabold text-sm border border-[#D4AF37]/40">
-                            Caída y Limpia (+{{ $r?->caida_y_limpia_points ?? 4 }})
+                            Caída y Limpia (+{{ $r?->caida_y_limpia_points ?? 2 }})
                         </button>
 
                         <button type="button" @click="sendScore({{ $side['team']->id }}, 'ronda')"
@@ -396,7 +396,7 @@
                         <button type="button" @click="sendScore({{ $side['team']->id }}, 'ronda_4')"
                                 :disabled="busy || (mode === 'regulatory' && ({{ $side['ptsExpr'] }} >= {{ $rondaDisabledFrom }} || ({{ $rule38 ? 'true' : 'false' }} && {{ $side['ptsExpr'] }} >= {{ $target - 2 }})))"
                                 class="py-2.5 rounded-xl border border-[#16583D] font-bold text-xs disabled:opacity-35">
-                            4 Iguales (+{{ $r?->ronda_four_cards_points ?? 4 }})
+                            4 Iguales (+{{ $r?->ronda_four_cards_points ?? 2 }})
                         </button>
 
                         <button type="button" @click="sendScore({{ $side['team']->id }}, 'points_quick', { custom_points: 2 })"

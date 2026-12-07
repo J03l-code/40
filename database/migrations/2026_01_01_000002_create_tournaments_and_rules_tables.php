@@ -53,9 +53,9 @@ return new class extends Migration
             $table->json('phase_rules')->nullable();
             $table->unsignedInteger('caida_points')->default(2);
             $table->unsignedInteger('limpia_points')->default(2);
-            $table->unsignedInteger('caida_y_limpia_points')->default(4);
+            $table->unsignedInteger('caida_y_limpia_points')->default(2);
             $table->unsignedInteger('ronda_points')->default(2);
-            $table->unsignedInteger('ronda_four_cards_points')->default(4);
+            $table->unsignedInteger('ronda_four_cards_points')->default(2);
             $table->unsignedInteger('ronda_disabled_from_points')->nullable()->default(30);
             $table->boolean('carton_enabled')->default(true);
             $table->unsignedInteger('carton_min_cards')->default(20);

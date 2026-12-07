@@ -269,9 +269,9 @@ class ScoringService
         $target = $rule?->target_points ?? 40;
         $caidaPts = $rule?->caida_points ?? 2;
         $limpiaPts = $rule?->limpia_points ?? 2;
-        $caidaLimpiaPts = $rule?->caida_y_limpia_points ?? 4;
+        $caidaLimpiaPts = $rule?->caida_y_limpia_points ?? 2;
         $rondaPts = $rule?->ronda_points ?? 2;
-        $ronda4Pts = $rule?->ronda_four_cards_points ?? 4;
+        $ronda4Pts = $rule?->ronda_four_cards_points ?? 2;
 
         if ($eventType === ScoreEventType::Penalty) {
             if ($rule && ! $rule->penalties_enabled) {
