@@ -9,6 +9,7 @@ use App\Models\Tournament;
 use App\Services\Security\TournamentPermissionService;
 use App\Services\Tournament\BracketGenerator;
 use App\Services\Tournament\FormatAdvisorService;
+use App\Services\Tournament\MatchScheduler;
 use App\Services\Tournament\TournamentFormatService;
 use App\Services\Tournament\TournamentService;
 use Illuminate\Http\JsonResponse;
@@ -24,6 +25,7 @@ class TournamentWizardController extends Controller
         private readonly TournamentFormatService $formatService,
         private readonly FormatAdvisorService $advisor,
         private readonly BracketGenerator $bracketGenerator,
+        private readonly MatchScheduler $scheduler,
         private readonly TournamentPermissionService $permissions,
     ) {}
 
@@ -285,6 +287,71 @@ class TournamentWizardController extends Controller
 
         return redirect()->route('tournaments.show', $tournament)
             ->with('status', "¡{$tournament->name} iniciado oficialmente! Ya puedes asignar mesas y anotar partidas.");
+    }
+
+    public function quickLaunch(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'min:3', 'max:160'],
+            'pairs_text' => ['required', 'string', 'min:3'],
+            'tables_count' => ['required', 'integer', 'min:1', 'max:64'],
+            'quick_format' => ['required', 'in:single_elimination,round_robin'],
+            'best_of' => ['nullable', 'integer', 'in:1,3'],
+        ], [
+            'name.required' => 'Ponle un nombre a tu campeonato.',
+            'pairs_text.required' => 'Escribe al menos 2 parejas (una por línea).',
+        ]);
+
+        $res = $this->tournamentService->createTournament([
+            'name' => trim($validated['name']),
+            'visibility' => TournamentVisibility::Public,
+            'format' => TournamentFormat::from($validated['quick_format']),
+            'tables_count' => (int) $validated['tables_count'],
+            'decks_count' => (int) $validated['tables_count'],
+            'rules' => [
+                'best_of' => (int) ($validated['best_of'] ?? 3),
+            ],
+        ], $request->user());
+
+        /** @var Tournament $tournament */
+        $tournament = $res['tournament'];
+
+        $summary = $this->tournamentService->importTeamsFromText($tournament, $validated['pairs_text'], $request->user());
+        if ($summary['imported'] < 2) {
+            $tournament->forceDelete();
+
+            return back()->withInput()->withErrors([
+                'pairs_text' => 'Necesitas al menos 2 parejas válidas (ejemplo: "Ana, Carlos" en cada línea).',
+            ]);
+        }
+
+        if ($res['guest_recovery_token'] !== null) {
+            $guestTokens = (array) $request->session()->get('b40_guest_tournaments', []);
+            $guestTokens[$tournament->id] = $res['guest_recovery_token'];
+            $request->session()->put('b40_guest_tournaments', $guestTokens);
+            $request->session()->flash('guest_recovery_token', $res['guest_recovery_token']);
+        }
+
+        $this->tournamentService->startTournament($tournament, $request->user());
+        $this->scheduler->autoAssignAvailableTables($tournament, $request->user());
+
+        return redirect()->route('tournaments.show', $tournament)
+            ->with('status', "¡Listo! Armamos las llaves y asignamos las mesas para \"{$tournament->name}\". ¡A jugar Cuarenta!");
+    }
+
+    public function quickLaunchExisting(Request $request, Tournament $tournament): RedirectResponse
+    {
+        $this->permissions->authorize($tournament, 'manage_tournament', $request->user(), null, $request);
+
+        if ($tournament->teams()->where('status', 'active')->count() < 2) {
+            return back()->withErrors(['teams' => 'Agrega al menos 2 parejas para armar las llaves.']);
+        }
+
+        $this->tournamentService->startTournament($tournament, $request->user());
+        $this->scheduler->autoAssignAvailableTables($tournament, $request->user());
+
+        return redirect()->route('tournaments.show', $tournament)
+            ->with('status', '¡Llaves armadas y mesas asignadas al instante! Ya pueden empezar a anotar.');
     }
 
     public function advisor(Request $request): JsonResponse

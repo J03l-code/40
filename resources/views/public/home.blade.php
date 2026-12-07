@@ -65,27 +65,27 @@
 
                     <div class="grid grid-cols-2 gap-3 text-center">
                         <div class="rounded-xl bg-[#123B2B] p-3.5 border border-white/10">
-                            <p class="text-xs text-white/75 truncate font-semibold">ALY y Jorgito</p>
+                            <p class="text-xs text-white/75 truncate font-semibold">Ana y Carlos</p>
                             <p class="text-4xl font-extrabold tabular-nums text-[#F7F7F2] my-1">38</p>
                             <p class="text-[11px] font-bold text-[#D4AF37]">1 Chica ganada</p>
-                            <p class="mt-1 text-[10px] text-amber-300">En 38: cierra solo con caída</p>
+                            <p class="mt-1 text-[10px] text-amber-300">En 38: solo vale caída</p>
                         </div>
                         <div class="rounded-xl bg-[#123B2B] p-3.5 border border-white/10">
-                            <p class="text-xs text-white/75 truncate font-semibold">Katita y Huguito</p>
+                            <p class="text-xs text-white/75 truncate font-semibold">María y Luis</p>
                             <p class="text-4xl font-extrabold tabular-nums text-[#F7F7F2] my-1">32</p>
                             <p class="text-[11px] font-bold text-white/75">0 Chicas ganadas</p>
-                            <p class="mt-1 text-[10px] text-white/50">Ronda desactivada (≥30)</p>
+                            <p class="mt-1 text-[10px] text-white/50">Sin ronda desde 30</p>
                         </div>
                     </div>
 
                     <div class="rounded-xl bg-white/5 p-3 text-xs space-y-1.5 text-white/80">
                         <div class="flex justify-between">
-                            <span>Preliminar · 7 Parejas</span>
-                            <span class="text-[#D4AF37] font-semibold">1 BYE equilibrado</span>
+                            <span>Primera ronda · 7 parejas</span>
+                            <span class="text-[#D4AF37] font-semibold">1 descansa esta ronda</span>
                         </div>
                         <div class="flex justify-between">
-                            <span>Mesas activas: 2 / Barajas: 2</span>
-                            <span class="text-emerald-300">Sincronizado</span>
+                            <span>2 mesas jugando · 2 barajas</span>
+                            <span class="text-emerald-300">En vivo</span>
                         </div>
                     </div>
                 </div>

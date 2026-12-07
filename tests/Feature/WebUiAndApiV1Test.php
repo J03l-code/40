@@ -62,6 +62,24 @@ class WebUiAndApiV1Test extends TestCase
         $this->actingAs($user)->get(route('profile.export'))->assertOk();
     }
 
+    public function test_one_step_quick_setup_launches_tournament_and_assigns_tables(): void
+    {
+        $user = User::factory()->create();
+
+        $res = $this->actingAs($user)->post(route('tournaments.quick-launch'), [
+            'name' => 'Torneo Rápido del Barrio',
+            'quick_format' => 'single_elimination',
+            'tables_count' => 2,
+            'best_of' => 3,
+            'pairs_text' => "Ana, Carlos\nMaría, Luis\nSofía, Diego\nLaura, Pedro",
+        ]);
+
+        $tournament = $user->ownedTournaments()->latest('id')->firstOrFail();
+        $res->assertRedirect(route('tournaments.show', $tournament));
+        $this->assertSame(4, $tournament->teams()->count());
+        $this->assertSame(2, $tournament->matches()->whereNotNull('table_id')->count());
+    }
+
     public function test_api_v1_end_to_end_lifecycle(): void
     {
         $user = User::factory()->create();

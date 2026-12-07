@@ -44,39 +44,113 @@
         </div>
     </div>
 
-    <!-- Step 1: General Info -->
-    @if($step === 1)
-        <div class="rounded-3xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-6 sm:p-8">
-            <h2 class="text-xl font-extrabold mb-4">Paso 1: Información general del campeonato</h2>
-            <form method="POST" enctype="multipart/form-data"
-                  action="{{ $tournament ? route('tournaments.wizard.update', [$tournament, 1]) : route('tournaments.store') }}"
+    <!-- Step 1: Quick Setup (Default) or Advanced Step-by-Step -->
+    @if($step === 1 && !$tournament)
+        <div class="rounded-3xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-6 sm:p-8 space-y-6"
+             x-data="{ mode: 'quick' }">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#123B2B]/10 dark:border-white/10 pb-4">
+                <div>
+                    <h2 class="text-xl font-extrabold">¿Cómo quieres armar tu campeonato?</h2>
+                    <p class="text-xs opacity-75 mt-0.5">Elige la opción rápida para empezar en menos de 1 minuto, o la avanzada si necesitas reglas especiales.</p>
+                </div>
+                <div class="inline-flex rounded-xl bg-[#F7F7F2] dark:bg-[#0B1B14] p-1 border border-[#123B2B]/15 text-xs font-bold shrink-0">
+                    <button type="button" @click="mode = 'quick'"
+                            :class="mode === 'quick' ? 'bg-[#16583D] text-white shadow-xs' : 'opacity-75'"
+                            class="px-3.5 py-2 rounded-lg transition-colors">
+                        Configuración Rápida
+                    </button>
+                    <button type="button" @click="mode = 'advanced'"
+                            :class="mode === 'advanced' ? 'bg-[#16583D] text-white shadow-xs' : 'opacity-75'"
+                            class="px-3.5 py-2 rounded-lg transition-colors">
+                        Avanzada (6 pasos)
+                    </button>
+                </div>
+            </div>
+
+            <!-- QUICK SETUP (1 STEP) -->
+            <form x-show="mode === 'quick'" method="POST" action="{{ route('tournaments.quick-launch') }}" class="space-y-5">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-bold mb-1">Nombre del campeonato *</label>
+                        <input name="name" type="text" required value="{{ old('name') }}" placeholder="Ej. Campeonato de Cuarenta del Barrio"
+                               class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-4 py-3 text-base">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold mb-1">¿Cómo quieren jugar? *</label>
+                        <select name="quick_format" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-3 text-sm font-semibold">
+                            <option value="single_elimination" selected>El que pierde sale (Llaves simples)</option>
+                            <option value="round_robin">Todos contra todos (Liga)</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Mesas disponibles</label>
+                            <input name="tables_count" type="number" min="1" max="64" value="{{ old('tables_count', 2) }}" required
+                                   class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-3 text-sm font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold mb-1">Chicas por partido</label>
+                            <select name="best_of" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-2.5 py-3 text-sm font-semibold">
+                                <option value="3" selected>Mejor de 3</option>
+                                <option value="1">1 chica rápida</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold mb-1">Anota las parejas (una por línea) *</label>
+                    <p class="text-xs opacity-75 mb-2">Escribe los dos nombres separados por coma o con "y". Ej: <code>Ana, Carlos</code> o <code>María y Luis</code>.</p>
+                    <textarea name="pairs_text" rows="6" required
+                              placeholder="Ana, Carlos&#10;María, Luis&#10;Sofía, Diego&#10;Laura, Pedro"
+                              class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-4 py-3 text-sm font-mono">{{ old('pairs_text') }}</textarea>
+                </div>
+
+                <div class="rounded-2xl bg-[#16583D]/10 border border-[#16583D]/25 p-4 text-xs space-y-1">
+                    <p class="font-bold text-[#123B2B] dark:text-[#D4AF37]">Reglas que se aplican automáticamente:</p>
+                    <p>A 40 puntos · Caída +2 · Limpia +2 · Caída y limpia +4 · Ronda +2 (hasta 30) · En 38 solo vale caída. Luego puedes editar cualquier detalle si hace falta.</p>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit" class="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#16583D] hover:bg-[#123B2B] text-white font-extrabold text-base shadow-sm">
+                        Armar llaves y empezar ya
+                    </button>
+                </div>
+            </form>
+
+            <!-- ADVANCED STEP 1 -->
+            <form x-show="mode === 'advanced'" x-cloak method="POST" enctype="multipart/form-data"
+                  action="{{ route('tournaments.store') }}"
                   class="space-y-4">
                 @csrf
                 <div>
                     <label class="block text-sm font-bold mb-1">Nombre del torneo *</label>
-                    <input name="name" type="text" required value="{{ old('name', $tournament?->name) }}" placeholder="Ej. Gran Torneo de Cuarenta"
+                    <input name="name" type="text" required value="{{ old('name') }}" placeholder="Ej. Campeonato de Cuarenta"
                            class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-4 py-3">
                 </div>
                 <div>
                     <label class="block text-sm font-bold mb-1">Descripción opcional</label>
-                    <textarea name="description" rows="2" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-4 py-2.5">{{ old('description', $tournament?->description) }}</textarea>
+                    <textarea name="description" rows="2" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-4 py-2.5">{{ old('description') }}</textarea>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                         <label class="block text-sm font-bold mb-1">Fecha</label>
-                        <input name="event_date" type="date" value="{{ old('event_date', $tournament?->event_date?->format('Y-m-d') ?? now()->toDateString()) }}"
+                        <input name="event_date" type="date" value="{{ old('event_date', now()->toDateString()) }}"
                                class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-2.5">
                     </div>
                     <div>
                         <label class="block text-sm font-bold mb-1">Lugar / Sede opcional</label>
-                        <input name="venue" type="text" value="{{ old('venue', $tournament?->venue) }}" placeholder="Ej. Casa Barrial La Floresta"
+                        <input name="venue" type="text" value="{{ old('venue') }}" placeholder="Ej. Casa Barrial"
                                class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-2.5">
                     </div>
                     <div>
-                        <label class="block text-sm font-bold mb-1">Visibilidad</label>
+                        <label class="block text-sm font-bold mb-1">Quién puede verlo</label>
                         <select name="visibility" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-2.5">
                             @foreach(\App\Enums\TournamentVisibility::cases() as $vis)
-                                <option value="{{ $vis->value }}" @selected(old('visibility', $tournament?->visibility?->value ?? 'public') === $vis->value)>{{ $vis->label() }}</option>
+                                <option value="{{ $vis->value }}" @selected(old('visibility', 'public') === $vis->value)>{{ $vis->label() }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -87,7 +161,54 @@
                 </div>
                 <div class="pt-2 flex justify-end">
                     <button type="submit" class="px-6 py-3 rounded-xl bg-[#16583D] hover:bg-[#123B2B] text-white font-bold">
-                        Guardar y continuar a Parejas
+                        Guardar y seguir a Parejas
+                    </button>
+                </div>
+            </form>
+        </div>
+    @elseif($step === 1 && $tournament)
+        <div class="rounded-3xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-6 sm:p-8">
+            <h2 class="text-xl font-extrabold mb-4">Paso 1: Datos básicos del campeonato</h2>
+            <form method="POST" enctype="multipart/form-data"
+                  action="{{ route('tournaments.wizard.update', [$tournament, 1]) }}"
+                  class="space-y-4">
+                @csrf
+                <div>
+                    <label class="block text-sm font-bold mb-1">Nombre del torneo *</label>
+                    <input name="name" type="text" required value="{{ old('name', $tournament->name) }}" placeholder="Ej. Campeonato de Cuarenta"
+                           class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-4 py-3">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1">Descripción opcional</label>
+                    <textarea name="description" rows="2" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-4 py-2.5">{{ old('description', $tournament->description) }}</textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Fecha</label>
+                        <input name="event_date" type="date" value="{{ old('event_date', $tournament->event_date?->format('Y-m-d') ?? now()->toDateString()) }}"
+                               class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Lugar / Sede opcional</label>
+                        <input name="venue" type="text" value="{{ old('venue', $tournament->venue) }}" placeholder="Ej. Casa Barrial"
+                               class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-2.5">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold mb-1">Quién puede verlo</label>
+                        <select name="visibility" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-2.5">
+                            @foreach(\App\Enums\TournamentVisibility::cases() as $vis)
+                                <option value="{{ $vis->value }}" @selected(old('visibility', $tournament->visibility?->value ?? 'public') === $vis->value)>{{ $vis->label() }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-1">Logo o imagen del campeonato (opcional)</label>
+                    <input name="logo" type="file" accept="image/png,image/jpeg,image/webp" class="text-sm">
+                </div>
+                <div class="pt-2 flex justify-end">
+                    <button type="submit" class="px-6 py-3 rounded-xl bg-[#16583D] hover:bg-[#123B2B] text-white font-bold">
+                        Guardar y seguir a Parejas
                     </button>
                 </div>
             </form>
@@ -103,12 +224,12 @@
                     <form method="POST" action="{{ route('teams.store', $tournament) }}" class="space-y-3">
                         @csrf
                         <div>
-                            <label class="block text-xs font-bold mb-1">Integrante 1 *</label>
-                            <input name="player_1" type="text" required placeholder="Ej. ALY" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-2.5 text-sm">
+                            <label class="block text-xs font-bold mb-1">Jugador 1 *</label>
+                            <input name="player_1" type="text" required placeholder="Ej. Ana" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-2.5 text-sm">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold mb-1">Integrante 2 *</label>
-                            <input name="player_2" type="text" required placeholder="Ej. Jorgito" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-2.5 text-sm">
+                            <label class="block text-xs font-bold mb-1">Jugador 2 *</label>
+                            <input name="player_2" type="text" required placeholder="Ej. Carlos" class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-2.5 text-sm">
                         </div>
                         <div class="grid grid-cols-3 gap-2">
                             <div class="col-span-2">
@@ -125,14 +246,14 @@
                 </div>
 
                 <div class="rounded-2xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-5 space-y-3">
-                    <h3 class="text-base font-extrabold">Importación masiva (Texto o CSV)</h3>
-                    <p class="text-xs text-[#172E24]/70 dark:text-white/70">Una pareja por línea: <code>Jugador 1, Jugador 2</code> o <code>Jugador 1, Jugador 2, Nombre Equipo</code>.</p>
+                    <h3 class="text-base font-extrabold">Pegar lista de parejas de golpe</h3>
+                    <p class="text-xs text-[#172E24]/70 dark:text-white/70">Una pareja por línea: <code>Jugador 1, Jugador 2</code> (también puedes subir un archivo CSV).</p>
                     <form method="POST" enctype="multipart/form-data" action="{{ route('teams.import', $tournament) }}" class="space-y-3">
                         @csrf
-                        <textarea name="bulk_text" rows="5" placeholder="ALY, Jorgito&#10;Elenita, Washito&#10;Katita, Huguito"
+                        <textarea name="bulk_text" rows="5" placeholder="Ana, Carlos&#10;María, Luis&#10;Sofía, Diego"
                                   class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3 py-2 text-xs font-mono"></textarea>
                         <input type="file" name="csv_file" accept=".csv,.txt" class="text-xs block w-full">
-                        <button type="submit" class="w-full py-2.5 rounded-xl border border-[#16583D] text-[#16583D] dark:text-[#D4AF37] dark:border-[#D4AF37] font-bold text-sm">Importar parejas</button>
+                        <button type="submit" class="w-full py-2.5 rounded-xl border border-[#16583D] text-[#16583D] dark:text-[#D4AF37] dark:border-[#D4AF37] font-bold text-sm">Cargar lista</button>
                     </form>
                 </div>
             </div>
@@ -167,9 +288,19 @@
                     @endif
                 </div>
 
-                <div class="pt-4 border-t border-[#123B2B]/10 dark:border-white/10 flex justify-between">
-                    <a href="{{ route('tournaments.wizard.step', [$tournament, 1]) }}" class="px-4 py-2.5 rounded-xl border border-[#123B2B]/20 text-sm font-semibold">Anterior</a>
-                    <a href="{{ route('tournaments.wizard.step', [$tournament, 3]) }}" class="px-6 py-2.5 rounded-xl bg-[#16583D] text-white font-bold text-sm">Continuar a Formato</a>
+                <div class="pt-4 border-t border-[#123B2B]/10 dark:border-white/10 flex flex-wrap gap-2 justify-between items-center">
+                    <a href="{{ route('tournaments.wizard.step', [$tournament, 1]) }}" class="px-4 py-2.5 rounded-xl border border-[#123B2B]/20 text-sm font-semibold">Atrás</a>
+                    <div class="flex flex-wrap gap-2">
+                        @if($tournament->teams->count() >= 2)
+                            <form method="POST" action="{{ route('tournaments.quick-launch-existing', $tournament) }}">
+                                @csrf
+                                <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#D4AF37] text-[#123B2B] font-extrabold text-sm shadow-xs">
+                                    Armar llaves rápido y empezar
+                                </button>
+                            </form>
+                        @endif
+                        <a href="{{ route('tournaments.wizard.step', [$tournament, 3]) }}" class="px-5 py-2.5 rounded-xl bg-[#16583D] text-white font-bold text-sm">Configuración avanzada</a>
+                    </div>
                 </div>
             </div>
         </div>

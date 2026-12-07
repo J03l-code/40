@@ -61,6 +61,7 @@ Route::prefix('/torneos')->group(function (): void {
     Route::get('/crear', [TournamentWizardController::class, 'create'])->name('tournaments.create');
     Route::get('/rapido', [TournamentWizardController::class, 'create'])->name('tournaments.quick');
     Route::post('/crear', [TournamentWizardController::class, 'storeStep1'])->name('tournaments.store');
+    Route::post('/configuracion-rapida', [TournamentWizardController::class, 'quickLaunch'])->name('tournaments.quick-launch');
     Route::post('/asistente-formato', [TournamentWizardController::class, 'advisor'])->name('tournaments.advisor');
 
     Route::prefix('/{tournament}')->group(function (): void {
@@ -72,6 +73,7 @@ Route::prefix('/torneos')->group(function (): void {
             ->whereNumber('step')
             ->name('tournaments.wizard.update');
         Route::post('/lanzar', [TournamentWizardController::class, 'confirmAndLaunch'])->name('tournaments.launch');
+        Route::post('/lanzar-rapido', [TournamentWizardController::class, 'quickLaunchExisting'])->name('tournaments.quick-launch-existing');
 
         // Invitation link acceptance
         Route::get('/invitacion/{token}', [JoinController::class, 'acceptInvitation'])->name('invitations.accept');

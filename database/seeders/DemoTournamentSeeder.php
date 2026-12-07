@@ -40,13 +40,13 @@ class DemoTournamentSeeder extends Seeder
 
         $tournament = $res['tournament'];
         $pairs = [
-            ['ALY', 'Jorgito'],
-            ['Elenita', 'Washito'],
-            ['Katita', 'Huguito'],
-            ['Joseph', 'Emi'],
-            ['Mateo', 'Sofía'],
-            ['Carlos', 'Paola'],
-            ['Diego', 'Valeria'],
+            ['Ana', 'Carlos'],
+            ['María', 'Luis'],
+            ['Sofía', 'Diego'],
+            ['Laura', 'Pedro'],
+            ['Lucía', 'Mateo'],
+            ['Paola', 'Andrés'],
+            ['Valeria', 'Javier'],
         ];
 
         foreach ($pairs as [$p1, $p2]) {
