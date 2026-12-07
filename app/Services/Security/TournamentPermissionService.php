@@ -188,7 +188,11 @@ class TournamentPermissionService
         ?Request $request = null,
     ): TournamentMember {
         if (! $this->hasPermission($tournament, $permission, $user, $match, $request)) {
-            throw new AuthorizationException('No cuentas con permisos suficientes para realizar esta acción en este torneo.');
+            $msg = $tournament->guest_token_hash !== null && $user === null
+                ? 'Tu sesión de organizador rápido expiró o cambió. Recupera tu torneo en /recuperar con tu código y clave privada.'
+                : 'No cuentas con permisos suficientes para realizar esta acción en este torneo.';
+
+            throw new AuthorizationException($msg);
         }
 
         return $this->resolveMember($tournament, $user, $request) ?? new TournamentMember([

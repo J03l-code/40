@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\TournamentVisibility;
+use App\Models\Tournament;
 use App\Models\User;
 use App\Services\Tournament\TournamentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -77,5 +78,24 @@ class SecurityAndAuthTest extends TestCase
         foreach ($errors as $msg) {
             $this->assertStringNotContainsString('validation.', $msg);
         }
+    }
+
+    public function test_guest_can_register_more_than_three_pairs_in_same_session(): void
+    {
+        $this->post(route('tournaments.store'), [
+            'name' => 'Torneo Invitado 6 Parejas',
+            'visibility' => 'public',
+        ])->assertRedirect();
+
+        $tournament = Tournament::query()->latest('id')->firstOrFail();
+
+        for ($i = 1; $i <= 6; $i++) {
+            $this->post(route('teams.store', $tournament), [
+                'player_1' => "Jugador {$i}A",
+                'player_2' => "Jugador {$i}B",
+            ])->assertRedirect();
+        }
+
+        $this->assertSame(6, $tournament->teams()->count());
     }
 }

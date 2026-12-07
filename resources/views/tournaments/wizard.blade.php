@@ -87,7 +87,7 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-sm font-bold mb-1">Mesas disponibles</label>
+                            <label class="block text-sm font-bold mb-1">Mesas (barajas)</label>
                             <input name="tables_count" type="number" min="1" max="64" value="{{ old('tables_count', 2) }}" required
                                    class="w-full rounded-xl border border-[#123B2B]/25 dark:border-white/20 bg-[#F7F7F2] dark:bg-[#0B1B14] px-3.5 py-3 text-sm font-bold">
                         </div>
@@ -571,7 +571,7 @@
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label class="block font-bold mb-1">Número de mesas disponibles</label>
+                        <label class="block font-bold mb-1">Número de mesas disponibles (barajas)</label>
                         <input type="number" name="tables_count" min="1" max="128" value="{{ max(1, $tournament->tables->count()) }}" class="w-full rounded-xl border px-3 py-2.5 bg-[#F7F7F2] dark:bg-[#0B1B14]">
                     </div>
                     <div>
@@ -641,7 +641,7 @@
                             <li>Modalidad: <strong>{{ $tournament->format->label() }}</strong></li>
                             <li>Objetivo: <strong>{{ $tournament->activeRule?->target_points ?? 40 }} pts</strong> · Mejor de <strong>{{ $tournament->activeRule?->best_of ?? 3 }} chicas</strong></li>
                             <li>Regla del 38 (solo caída): <strong>{{ ($tournament->activeRule?->rule_38_only_caida ?? true) ? 'Activa' : 'Desactivada' }}</strong></li>
-                            <li>Mesas: <strong>{{ $tournament->tables->count() }}</strong> · Barajas: <strong>{{ $tournament->decks_count }}</strong> (máx. {{ $reviewEstimate['effective_simultaneous_slots'] }} simultáneas)</li>
+                            <li>Mesas (barajas): <strong>{{ $tournament->tables->count() }}</strong> mesas / <strong>{{ $tournament->decks_count }}</strong> barajas (máx. {{ $reviewEstimate['effective_simultaneous_slots'] }} simultáneas)</li>
                             @if(isset($reviewEstimate['byes']) && $reviewEstimate['byes'] > 0)
                                 <li>Pases directos (BYE) en ronda inicial: <strong>{{ $reviewEstimate['byes'] }}</strong></li>
                             @endif

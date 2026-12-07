@@ -151,7 +151,7 @@
             <!-- Tables Management -->
             <div class="rounded-2xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-5 space-y-4">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-lg font-extrabold">Mesas ({{ $tournament->tables->count() }}) y Barajas ({{ $tournament->decks_count }})</h2>
+                    <h2 class="text-lg font-extrabold">Mesas (barajas): {{ $tournament->tables->count() }} / {{ $tournament->decks_count }}</h2>
                     @if($canTables)
                         <form method="POST" action="{{ route('tables.store', $tournament) }}" class="flex gap-2">
                             @csrf

@@ -162,7 +162,7 @@
             </table>
         </div>
         <div class="rounded-3xl bg-[#123B2B] p-6 space-y-4">
-            <h2 class="text-2xl font-extrabold text-[#D4AF37]">Mesas</h2>
+            <h2 class="text-2xl font-extrabold text-[#D4AF37]">Mesas (barajas)</h2>
             <div class="space-y-2.5">
                 <template x-for="t in tables" :key="t.name">
                     <div class="rounded-xl bg-black/25 px-4 py-3 flex justify-between items-center text-lg font-bold">
