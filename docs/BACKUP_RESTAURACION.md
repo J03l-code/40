@@ -1,4 +1,4 @@
-# Procedimiento de Copias de Seguridad y Restauración B40
+# Procedimiento de Copias de Seguridad y Restauración J40
 
 ## Qué se respalda
 1. **Base de datos MariaDB/MySQL** (`mysqldump --single-transaction --routines --triggers`).

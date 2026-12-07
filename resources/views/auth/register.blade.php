@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Crear cuenta · B40')
+@section('title', 'Crear cuenta · J40')
 
 @section('content')
 <div class="max-w-md mx-auto rounded-3xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-6 sm:p-8 shadow-sm space-y-6">
     <div>
-        <h1 class="text-2xl font-extrabold">Crear cuenta en B40</h1>
+        <h1 class="text-2xl font-extrabold">Crear cuenta en J40</h1>
         <p class="text-sm text-[#172E24]/75 dark:text-white/75 mt-1">Guarda tu historial, organiza torneos ilimitados y retoma desde cualquier lugar.</p>
     </div>
 

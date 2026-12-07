@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', "Marcador #{$match->match_number} · {$tournament->name} · B40")
+@section('title', "Marcador #{$match->match_number} · {$tournament->name} · J40")
 
 @section('content')
 @php

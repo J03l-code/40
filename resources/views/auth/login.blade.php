@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Iniciar sesión · B40')
+@section('title', 'Iniciar sesión · J40')
 
 @section('content')
 <div class="max-w-md mx-auto rounded-3xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-6 sm:p-8 shadow-sm space-y-6">
     <div>
-        <h1 class="text-2xl font-extrabold">Iniciar sesión en B40</h1>
+        <h1 class="text-2xl font-extrabold">Iniciar sesión en J40</h1>
         <p class="text-sm text-[#172E24]/75 dark:text-white/75 mt-1">Administra tus campeonatos desde cualquier dispositivo.</p>
     </div>
 

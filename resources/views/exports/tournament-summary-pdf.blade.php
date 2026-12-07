@@ -17,7 +17,7 @@
 <body>
     <div class="header">
         <h1>{{ $tournament->name }}</h1>
-        <p>B40 · {{ $tournament->format->label() }} · Código {{ $tournament->access_code }} · {{ $tournament->venue ?: 'Ecuador' }}</p>
+        <p>J40 · {{ $tournament->format->label() }} · Código {{ $tournament->access_code }} · {{ $tournament->venue ?: 'Ecuador' }}</p>
     </div>
 
     @if($tournament->championTeam)

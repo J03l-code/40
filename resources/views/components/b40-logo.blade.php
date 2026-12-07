@@ -1,7 +1,7 @@
 @props(['size' => 'md', 'showSlogan' => false])
 
 @php
-    $brandName = b40_setting('brand_name', config('b40.brand.name', 'B40'));
+    $brandName = b40_setting('brand_name', config('b40.brand.name', 'J40'));
     $brandSlogan = b40_setting('brand_slogan', config('b40.brand.slogan'));
     $dims = match($size) {
         'sm' => 'h-8 w-8 text-xs',

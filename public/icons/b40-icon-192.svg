@@ -3,5 +3,5 @@
   <rect x="16" y="16" width="160" height="160" rx="28" fill="none" stroke="#D4AF37" stroke-width="4" stroke-opacity="0.65"/>
   <rect x="44" y="34" width="104" height="124" rx="14" fill="#16583D" stroke="#F7F7F2" stroke-width="4"/>
   <path d="M96 52 L110 70 L96 88 L82 70 Z" fill="#D4AF37"/>
-  <text x="96" y="136" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="44" fill="#F7F7F2" letter-spacing="-1">B40</text>
+  <text x="96" y="136" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="44" fill="#F7F7F2" letter-spacing="-1">J40</text>
 </svg>

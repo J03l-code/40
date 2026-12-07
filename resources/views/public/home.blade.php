@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'B40 — Organizador Profesional de Torneos de Cuarenta Ecuatoriano')
+@section('title', 'J40 — Organizador Profesional de Torneos de Cuarenta Ecuatoriano')
 
 @section('content')
 <div class="space-y-16">
@@ -40,7 +40,7 @@
                     </label>
                     <div class="flex gap-2">
                         <input id="home-access-code" name="code" type="text" required
-                               placeholder="Ej. B40-7K2M9 o INV-..."
+                               placeholder="Ej. J40-7K2M9 o INV-..."
                                class="flex-1 rounded-xl bg-black/30 border border-white/25 px-4 py-3 text-sm font-mono uppercase text-white placeholder:text-white/50 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]">
                         <button type="submit"
                                 class="px-5 py-3 rounded-xl bg-[#16583D] hover:bg-[#1b6e4c] text-white font-bold text-sm border border-[#D4AF37]/40 shrink-0">
@@ -187,7 +187,7 @@
             </div>
             <div class="rounded-2xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-5">
                 <h3 class="font-bold">¿Incluye apuestas o dinero real?</h3>
-                <p class="text-sm text-[#172E24]/80 dark:text-white/75 mt-1.5">No. B40 es exclusivamente una plataforma deportiva y organizativa para administrar campeonatos presenciales de Cuarenta.</p>
+                <p class="text-sm text-[#172E24]/80 dark:text-white/75 mt-1.5">No. J40 es exclusivamente una plataforma deportiva y organizativa para administrar campeonatos presenciales de Cuarenta.</p>
             </div>
         </div>
     </section>

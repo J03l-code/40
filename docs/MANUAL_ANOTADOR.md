@@ -1,4 +1,4 @@
-# Manual del Juez / Anotador de Mesa B40
+# Manual del Juez / Anotador de Mesa J40
 
 ## 1. Acceso al marcador
 - Abre el enlace o escanea el código QR enviado por el organizador (o ingresa el código `INV-...` en `/unirse`).

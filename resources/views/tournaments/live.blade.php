@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', "En Vivo · {$tournament->name} · B40")
+@section('title', "En Vivo · {$tournament->name} · J40")
 
 @section('content')
 <div class="space-y-6"

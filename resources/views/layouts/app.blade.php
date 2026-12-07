@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#123B2B">
-    <title>@yield('title', b40_setting('brand_name', config('b40.brand.name', 'B40')).' — Torneos de Cuarenta Ecuatoriano')</title>
+    <title>@yield('title', b40_setting('brand_name', config('b40.brand.name', 'J40')).' — Torneos de Cuarenta Ecuatoriano')</title>
     <meta name="description" content="@yield('meta_description', 'Organiza campeonatos profesionales de Cuarenta ecuatoriano: llaves exactas, marcador digital en vivo, reglamento configurable y modo pantalla gigante.')">
     <meta name="keywords" content="organizar torneo de 40, torneos de cuarenta ecuador, campeonato de 40, llaves para torneos de 40, marcador de cuarenta, organizador de campeonatos, torneos de cartas ecuatorianos">
     <link rel="manifest" href="{{ route('pwa.manifest') }}">
@@ -126,7 +126,7 @@
     <footer class="border-t border-[#123B2B]/15 dark:border-white/10 bg-[#123B2B] text-[#F7F7F2] py-10 mt-12 no-print">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8 text-sm">
             <div class="md:col-span-2 space-y-2">
-                <p class="text-lg font-extrabold tracking-tight text-[#D4AF37]">{{ b40_setting('brand_name', 'B40') }}</p>
+                <p class="text-lg font-extrabold tracking-tight text-[#D4AF37]">{{ b40_setting('brand_name', 'J40') }}</p>
                 <p class="text-[#F7F7F2]/85">{{ b40_setting('brand_slogan', config('b40.brand.slogan')) }}</p>
                 <p class="text-xs text-[#F7F7F2]/65">Plataforma digital para la organización formal de campeonatos presenciales del Cuarenta ecuatoriano. Sin apuestas ni dinero real.</p>
             </div>
@@ -149,7 +149,7 @@
             </div>
         </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between text-xs text-[#F7F7F2]/65 gap-2">
-            <span>&copy; {{ date('Y') }} B40 · Ecuador · Horario oficial America/Guayaquil</span>
+            <span>&copy; {{ date('Y') }} J40 · Ecuador · Horario oficial America/Guayaquil</span>
             <span>PWA instalable · Sincronización en vivo</span>
         </div>
     </footer>

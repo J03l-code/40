@@ -1,4 +1,4 @@
-# Base de Datos B40
+# Base de Datos J40
 
 - **Motor recomendado en producción (Hostinger)**: MariaDB 10.6+ / MySQL 8.0+ con motor `InnoDB` y codificación `utf8mb4` / `utf8mb4_unicode_ci`.
 - **Zona horaria**: Todas las fechas y marcas de tiempo (`*_at`) se almacenan en **UTC** y se presentan por defecto en **America/Guayaquil**.

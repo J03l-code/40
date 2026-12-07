@@ -1,6 +1,6 @@
 @extends('layouts.big-screen')
 
-@section('title', "Pantalla Gigante · {$tournament->name} · B40")
+@section('title', "Pantalla Gigante · {$tournament->name} · J40")
 
 @section('content')
 <div class="min-h-screen flex flex-col justify-between p-6 sm:p-10 space-y-6"
@@ -64,7 +64,7 @@
     <!-- Header -->
     <header class="flex flex-wrap items-center justify-between gap-4 border-b border-[#D4AF37]/30 pb-4">
         <div class="flex items-center gap-4">
-            <div class="h-14 w-14 rounded-2xl bg-[#16583D] border-2 border-[#D4AF37] flex items-center justify-center font-black text-2xl">B40</div>
+            <div class="h-14 w-14 rounded-2xl bg-[#16583D] border-2 border-[#D4AF37] flex items-center justify-center font-black text-2xl">J40</div>
             <div>
                 <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-[#F7F7F2]">{{ $tournament->name }}</h1>
                 <p class="text-base text-[#D4AF37] font-bold">{{ $tournament->format->label() }} · Código {{ $tournament->access_code }}</p>

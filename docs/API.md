@@ -1,4 +1,4 @@
-# Documentación de API v1 (`B40`)
+# Documentación de API v1 (`J40`)
 
 Todos los endpoints viven bajo `/api/v1`, responden JSON estructurado y aplican rate limiting (`throttle:api` = 180 req/min; `throttle:scoring` = 120 req/min) más autorización estricta por torneo (`TournamentPermissionService`).
 

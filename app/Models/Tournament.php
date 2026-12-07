@@ -84,7 +84,7 @@ class Tournament extends Model
     public static function generateUniqueAccessCode(): string
     {
         do {
-            $code = 'B40-'.strtoupper(Str::random(5));
+            $code = 'J40-'.strtoupper(Str::random(5));
         } while (static::query()->withTrashed()->where('access_code', $code)->exists());
 
         return $code;

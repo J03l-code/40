@@ -1,8 +1,8 @@
-# Arquitectura del Sistema B40
+# Arquitectura del Sistema J40
 
 ## 1. Visión General
 
-B40 es una aplicación web monolítica modular construida sobre **Laravel 13 (PHP 8.3)** y **MariaDB/MySQL (InnoDB, utf8mb4)**, diseñada específicamente para funcionar en alojamiento **Hostinger Web / Cloud** sin requerir Docker, Redis, procesos Node.js permanentes ni servidores WebSocket dedicados.
+J40 es una aplicación web monolítica modular construida sobre **Laravel 13 (PHP 8.3)** y **MariaDB/MySQL (InnoDB, utf8mb4)**, diseñada específicamente para funcionar en alojamiento **Hostinger Web / Cloud** sin requerir Docker, Redis, procesos Node.js permanentes ni servidores WebSocket dedicados.
 
 ```mermaid
 flowchart TD

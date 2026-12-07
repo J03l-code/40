@@ -1,8 +1,8 @@
-# Changelog — Proyecto B40
+# Changelog — Proyecto J40
 
 ## [1.0.0] — 2026-12-07
 ### Añadido
-- Plataforma completa **B40** en Laravel 13 (PHP 8.3) + Blade + Tailwind CSS v4 + Alpine.js + Vite.
+- Plataforma completa **J40** en Laravel 13 (PHP 8.3) + Blade + Tailwind CSS v4 + Alpine.js + Vite.
 - Base de datos normalizada de 27 tablas compatible con MariaDB/MySQL InnoDB (`utf8mb4`) y SQLite, con timestamps UTC y visualización `America/Guayaquil`.
 - Motor independiente de torneos: Eliminación directa, Todos contra todos, Sistema suizo (solver backtracking sin revanchas), Fase de grupos con clasificación normalizada y Doble eliminación con contracción topológica de DAG.
 - Asistente de creación en 6 pasos, modalidad rápida con recuperación privada y Asistente de recomendación de formatos.

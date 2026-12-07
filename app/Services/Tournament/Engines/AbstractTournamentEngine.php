@@ -45,7 +45,7 @@ abstract class AbstractTournamentEngine implements TournamentFormatEngineInterfa
             return trim($seed);
         }
 
-        return 'B40-'.bin2hex(random_bytes(8));
+        return 'J40-'.bin2hex(random_bytes(8));
     }
 
     /**

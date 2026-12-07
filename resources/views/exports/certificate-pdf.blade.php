@@ -18,7 +18,7 @@
 <body>
     <div class="frame">
         <div class="inner">
-            <div class="brand">B40 · CUARENTA ECUATORIANO</div>
+            <div class="brand">J40 · CUARENTA ECUATORIANO</div>
             <div class="badge">{{ $placeTitle }}</div>
             <p style="margin-top: 18px; font-size: 14px;">Se otorga el presente reconocimiento oficial a la pareja:</p>
             <div class="team">{{ $team?->name ?? 'Por definir' }}</div>
@@ -29,7 +29,7 @@
                 {{ $tournament->venue ?: 'Ecuador' }} · {{ $tournament->completed_at ? ec_datetime($tournament->completed_at, 'd/m/Y') : now()->format('d/m/Y') }}
             </div>
             <div class="footer">
-                Código de verificación: {{ $tournament->access_code }} · B40 Plataforma Oficial de Torneos
+                Código de verificación: {{ $tournament->access_code }} · J40 Plataforma Oficial de Torneos
             </div>
         </div>
     </div>

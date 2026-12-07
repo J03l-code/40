@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mi Perfil y Seguridad · B40')
+@section('title', 'Mi Perfil y Seguridad · J40')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-8">

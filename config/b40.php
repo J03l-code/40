@@ -2,21 +2,21 @@
 
 return [
     'brand' => [
-        'name' => env('B40_BRAND_NAME', 'B40'),
-        'slogan' => env('B40_BRAND_SLOGAN', 'El Cuarenta ecuatoriano, llevado al siguiente nivel.'),
-        'primary_color' => env('B40_PRIMARY_COLOR', '#16583D'),
-        'dark_color' => env('B40_DARK_COLOR', '#123B2B'),
-        'ivory_color' => env('B40_IVORY_COLOR', '#F7F7F2'),
-        'gold_color' => env('B40_GOLD_COLOR', '#D4AF37'),
-        'graphite_color' => env('B40_GRAPHITE_COLOR', '#172E24'),
+        'name' => env('KEEP_J40_ENV_NAME', 'J40'),
+        'slogan' => env('KEEP_J40_ENV_SLOGAN', 'El Cuarenta ecuatoriano, llevado al siguiente nivel.'),
+        'primary_color' => env('KEEP_J40_ENV_PRI', '#16583D'),
+        'dark_color' => env('KEEP_J40_ENV_DARK', '#123B2B'),
+        'ivory_color' => env('KEEP_J40_ENV_IVO', '#F7F7F2'),
+        'gold_color' => env('KEEP_J40_ENV_GOLD', '#D4AF37'),
+        'graphite_color' => env('KEEP_J40_ENV_GRA', '#172E24'),
     ],
 
     'display_timezone' => env('APP_DISPLAY_TIMEZONE', 'America/Guayaquil'),
 
     'limits' => [
         'min_teams' => 2,
-        'max_teams' => (int) env('B40_MAX_TEAMS', 256),
-        'max_tables' => (int) env('B40_MAX_TABLES', 128),
+        'max_teams' => (int) env('KEEP_J40_ENV_MAXT', 256),
+        'max_tables' => (int) env('KEEP_J40_ENV_MAXTB', 128),
         'max_swiss_rounds' => 15,
     ],
 

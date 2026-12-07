@@ -1,4 +1,4 @@
-# Estado del Proyecto B40 (PROYECTO J40)
+# Estado del Proyecto J40 (PROYECTO J40)
 
 Última actualización: 2026-12-07
 
@@ -9,7 +9,7 @@
 - [x] Fase 4: Marcador digital, reglamento del Cuarenta, chicas, `score_events` idempotentes y correcciones auditadas.
 - [x] Fase 5: Avance automático de llaves, clasificación, desempates y programación de mesas/barajas.
 - [x] Fase 6: Concurrencia, polling adaptativo (`ETag` + caché), recuperación offline IndexedDB, invitaciones y QR.
-- [x] Fase 7: Interfaces visuales B40 (Landing pública, Panel usuario, Asistente 6 pasos, Llaves interactivas, Marcador móvil).
+- [x] Fase 7: Interfaces visuales J40 (Landing pública, Panel usuario, Asistente 6 pasos, Llaves interactivas, Marcador móvil).
 - [x] Fase 8: PWA, Modo Pantalla Gigante, Estadísticas, Notificaciones internas y Exportaciones (CSV, Excel, PDF, Certificados).
 - [x] Fase 9: Seguridad OWASP, Privacidad Ecuador, Optimización y Panel Superadministrador.
 - [x] Fase 10: 43 pruebas automatizadas aprobadas (1,442 aserciones), Pint limpio, Vite compilado y documentación completa en `/docs`.

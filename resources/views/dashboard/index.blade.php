@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Mi Panel de Torneos · B40')
+@section('title', 'Mi Panel de Torneos · J40')
 
 @section('content')
 <div class="space-y-8">

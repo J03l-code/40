@@ -38,7 +38,7 @@ class TournamentService
             $guestHash = null;
 
             if ($owner === null) {
-                $guestToken = 'B40R-'.strtoupper(Str::random(16));
+                $guestToken = 'J40R-'.strtoupper(Str::random(16));
                 $guestHash = hash('sha256', $guestToken);
             }
 

@@ -1,8 +1,8 @@
-# B40 — Plataforma Profesional de Torneos del Cuarenta Ecuatoriano
+# J40 — Plataforma Profesional de Torneos del Cuarenta Ecuatoriano
 
 **El Cuarenta ecuatoriano, llevado al siguiente nivel.**
 
-B40 es una aplicación web completa, persistente en base de datos y preparada para producción en Hostinger, diseñada para organizar, administrar y proyectar campeonatos presenciales de Cuarenta en Ecuador.
+J40 es una aplicación web completa, persistente en base de datos y preparada para producción en Hostinger, diseñada para organizar, administrar y proyectar campeonatos presenciales de Cuarenta en Ecuador.
 
 ## Características Principales
 - **Motor Matemático de Torneos**: Eliminación directa, Todos contra todos, Sistema suizo con solver sin revanchas, Fase de grupos con desempate normalizado y Doble eliminación real (probado de 2 a 256 parejas).

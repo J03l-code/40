@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', "Campeón · {$tournament->name} · B40")
+@section('title', "Campeón · {$tournament->name} · J40")
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-8">

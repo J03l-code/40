@@ -1,8 +1,8 @@
-# Manual del Organizador y Usuario B40
+# Manual del Organizador y Usuario J40
 
 ## 1. Crear o unirse a un campeonato
 - **Con cuenta**: Regístrate en `/registrarse` e inicia sesión para guardar todo tu historial en `/panel` y continuar desde cualquier dispositivo.
-- **Modalidad rápida**: Entra en `/torneos/rapido` sin crear cuenta. Guarda el **código de acceso** (`B40-...`) y la **clave privada de recuperación** (`B40R-...`) para recuperar o vincular el campeonato a tu cuenta más adelante desde `/recuperar`.
+- **Modalidad rápida**: Entra en `/torneos/rapido` sin crear cuenta. Guarda el **código de acceso** (`J40-...`) y la **clave privada de recuperación** (`J40R-...`) para recuperar o vincular el campeonato a tu cuenta más adelante desde `/recuperar`.
 
 ## 2. Asistente de creación en 6 pasos
 1. **Información general**: Nombre, fecha, sede, logo y visibilidad (`Público`, `Solo con enlace`, `Privado`).

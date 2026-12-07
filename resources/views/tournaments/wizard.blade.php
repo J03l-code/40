@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', ($tournament ? "Configurar: {$tournament->name}" : 'Crear Torneo').' · B40')
+@section('title', ($tournament ? "Configurar: {$tournament->name}" : 'Crear Torneo').' · J40')
 
 @section('content')
 <div class="max-w-5xl mx-auto space-y-6">

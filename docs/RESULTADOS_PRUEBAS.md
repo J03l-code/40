@@ -1,4 +1,4 @@
-# Resultados de Pruebas Ejecutadas — B40
+# Resultados de Pruebas Ejecutadas — J40
 
 Fecha de ejecución: 2026-12-07
 Entorno: Windows 11, PHP 8.3.32, SQLite en memoria (`:memory:`) para pruebas automatizadas, Laravel 13.45.0, Vite 8.4.1.

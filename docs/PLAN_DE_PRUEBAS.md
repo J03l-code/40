@@ -1,4 +1,4 @@
-# Plan de Pruebas B40
+# Plan de Pruebas J40
 
 ## Categorías Cubiertas
 1. **Pruebas Matemáticas del Motor (`tests/Unit/TournamentEngineMathTest.php`)**:

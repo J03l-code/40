@@ -1,4 +1,4 @@
-# Seguridad y Privacidad B40
+# Seguridad y Privacidad J40
 
 ## Controles Implementados (OWASP)
 1. **Inyección SQL**: Todas las consultas utilizan Eloquent ORM o parámetros enlazados (`?`).

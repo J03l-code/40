@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', 'Panel Superadministración · B40')
+@section('title', 'Panel Superadministración · J40')
 
 @section('content')
 <div class="space-y-8">
     <div>
-        <h1 class="text-3xl font-extrabold">Superadministración Global B40</h1>
+        <h1 class="text-3xl font-extrabold">Superadministración Global J40</h1>
         <p class="text-sm opacity-75">Control operativo, moderación, incidencias, configuración de marca y auditoría de seguridad.</p>
     </div>
 

@@ -1,4 +1,4 @@
-# Reglamento del Cuarenta Ecuatoriano en B40
+# Reglamento del Cuarenta Ecuatoriano en J40
 
 ## Diferenciación Conceptual
 - **Puntos**: Tantos acumulados dentro de una chica (objetivo tradicional: 40).

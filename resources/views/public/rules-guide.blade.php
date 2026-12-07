@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Reglamento del Cuarenta Ecuatoriano · B40')
+@section('title', 'Reglamento del Cuarenta Ecuatoriano · J40')
 
 @section('content')
 <div class="max-w-4xl mx-auto space-y-8">
     <div class="rounded-3xl felt-surface text-[#F7F7F2] p-8 shadow-md">
         <h1 class="text-3xl font-extrabold">Reglamento del Cuarenta Ecuatoriano</h1>
-        <p class="mt-2 text-[#F7F7F2]/85">Referencia configurable utilizada por B40 para validar anotaciones en campeonatos presenciales.</p>
+        <p class="mt-2 text-[#F7F7F2]/85">Referencia configurable utilizada por J40 para validar anotaciones en campeonatos presenciales.</p>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">

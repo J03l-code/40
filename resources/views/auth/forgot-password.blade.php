@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Recuperar contraseña · B40')
+@section('title', 'Recuperar contraseña · J40')
 
 @section('content')
 <div class="max-w-md mx-auto rounded-3xl border border-[#123B2B]/15 dark:border-white/10 bg-white dark:bg-[#10241B] p-6 sm:p-8 shadow-sm space-y-6">

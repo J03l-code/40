@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', "{$tournament->name} · B40")
+@section('title', "{$tournament->name} · J40")
 
 @section('content')
 @php
