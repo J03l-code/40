@@ -433,6 +433,143 @@ class ScoringService
     }
 
     /**
+     * Record a final game score (e.g. 40-24) or finalize the entire match in one step.
+     *
+     * @return array<string, mixed>
+     */
+    public function recordFinalResult(
+        TournamentMatch $match,
+        int $winnerTeamId,
+        int $teamAPoints = 40,
+        int $teamBPoints = 0,
+        ?int $teamAChicas = null,
+        ?int $teamBChicas = null,
+        bool $finalizeFullMatch = false,
+        ?User $actor = null,
+        ?int $memberId = null,
+    ): array {
+        if ($winnerTeamId !== $match->team_a_id && $winnerTeamId !== $match->team_b_id) {
+            throw new InvalidArgumentException('La pareja ganadora debe pertenecer a este enfrentamiento.');
+        }
+
+        $completedMatchToFinalize = null;
+
+        $result = DB::transaction(function () use (
+            $match,
+            $winnerTeamId,
+            $teamAPoints,
+            $teamBPoints,
+            $teamAChicas,
+            $teamBChicas,
+            $finalizeFullMatch,
+            $actor,
+            $memberId,
+            &$completedMatchToFinalize,
+        ): array {
+            $lockedMatch = TournamentMatch::query()->lockForUpdate()->findOrFail($match->id);
+            if ($lockedMatch->is_bye || in_array($lockedMatch->status, [MatchStatus::Completed, MatchStatus::Cancelled], true)) {
+                throw new RuntimeException('Este enfrentamiento ya finalizó.');
+            }
+
+            if (in_array($lockedMatch->status, [MatchStatus::Pending, MatchStatus::Scheduled], true)) {
+                $lockedMatch->update([
+                    'status' => MatchStatus::InProgress,
+                    'started_at' => $lockedMatch->started_at ?? now()->utc(),
+                ]);
+            }
+
+            $isTeamA = ($winnerTeamId === $lockedMatch->team_a_id);
+            $tournament = Tournament::query()->findOrFail($lockedMatch->tournament_id);
+            $rule = $tournament->activeRule;
+            $targetPoints = $rule?->target_points ?? 40;
+
+            if ($finalizeFullMatch) {
+                $chA = $teamAChicas ?? ($isTeamA ? $lockedMatch->chicas_to_win : 0);
+                $chB = $teamBChicas ?? ($isTeamA ? 0 : $lockedMatch->chicas_to_win);
+
+                $game = $this->ensureActiveGame($lockedMatch);
+                $game->update([
+                    'team_a_points' => max(0, $teamAPoints),
+                    'team_b_points' => max(0, $teamBPoints),
+                    'winner_team_id' => $winnerTeamId,
+                    'status' => 'completed',
+                    'completed_at' => now()->utc(),
+                ]);
+
+                $lockedMatch->update([
+                    'team_a_chicas' => max(0, $chA),
+                    'team_b_chicas' => max(0, $chB),
+                    'team_a_total_points' => $lockedMatch->team_a_total_points + max(0, $teamAPoints),
+                    'team_b_total_points' => $lockedMatch->team_b_total_points + max(0, $teamBPoints),
+                    'version' => $lockedMatch->version + 1,
+                ]);
+
+                $completedMatchToFinalize = $lockedMatch;
+
+                return ['match_completed' => true, 'match' => $lockedMatch];
+            }
+
+            // Record final score of current game only
+            $game = MatchGame::query()->lockForUpdate()->findOrFail($this->ensureActiveGame($lockedMatch)->id);
+            $finalA = $isTeamA ? max($targetPoints, $teamAPoints) : max(0, min($targetPoints - 1, $teamAPoints));
+            $finalB = ! $isTeamA ? max($targetPoints, $teamBPoints) : max(0, min($targetPoints - 1, $teamBPoints));
+            $loserPts = $isTeamA ? $finalB : $finalA;
+            $isZapatero = ($rule?->zapatero_enabled ?? true) && $loserPts <= ($rule?->zapatero_points_threshold ?? 0);
+
+            ScoreEvent::query()->create([
+                'tournament_id' => $lockedMatch->tournament_id,
+                'match_id' => $lockedMatch->id,
+                'match_game_id' => $game->id,
+                'team_id' => $winnerTeamId,
+                'operation_uuid' => (string) Str::uuid(),
+                'event_type' => ScoreEventType::CustomPoints,
+                'points_delta' => $isTeamA ? ($finalA - $game->team_a_points) : ($finalB - $game->team_b_points),
+                'team_a_score_after' => $finalA,
+                'team_b_score_after' => $finalB,
+                'recorded_by_user_id' => $actor?->id,
+                'recorded_by_member_id' => $memberId,
+                'reason' => 'Resultado final del juego',
+            ]);
+
+            $game->update([
+                'team_a_points' => $finalA,
+                'team_b_points' => $finalB,
+                'winner_team_id' => $winnerTeamId,
+                'is_zapatero' => $isZapatero,
+                'status' => 'completed',
+                'completed_at' => now()->utc(),
+            ]);
+
+            $lockedMatch->increment($isTeamA ? 'team_a_chicas' : 'team_b_chicas');
+            $lockedMatch->update([
+                'team_a_total_points' => $lockedMatch->team_a_total_points + $finalA,
+                'team_b_total_points' => $lockedMatch->team_b_total_points + $finalB,
+                'version' => $lockedMatch->version + 1,
+            ]);
+            $lockedMatch->refresh();
+
+            $winnerChicas = $isTeamA ? $lockedMatch->team_a_chicas : $lockedMatch->team_b_chicas;
+            if ($winnerChicas >= $lockedMatch->chicas_to_win) {
+                $completedMatchToFinalize = $lockedMatch;
+
+                return ['match_completed' => true, 'match' => $lockedMatch];
+            }
+
+            $this->ensureActiveGame($lockedMatch);
+            $tournament->bumpVersion();
+
+            return ['match_completed' => false, 'match' => $lockedMatch->fresh(['games', 'teamA', 'teamB', 'table'])];
+        });
+
+        if ($completedMatchToFinalize !== null) {
+            $finalized = $this->resultService->finalizeMatch($completedMatchToFinalize, $winnerTeamId, $actor);
+            $result['match'] = $finalized->load(['games', 'teamA', 'teamB', 'table']);
+        }
+
+        return $result;
+    }
+
+    /**
      * Section 27: Controlled result correction & dependency integrity protection.
      *
      * @return array<string, mixed>

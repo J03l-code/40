@@ -125,4 +125,36 @@ class CuarentaScoringRulesTest extends TestCase
         $this->expectException(ScoringConflictException::class);
         $scoring->recordEvent($match->fresh(), $teamBId, ScoreEventType::Limpia, null, 'op-uuid-999', expectedVersion: 1, actor: $owner);
     }
+
+    public function test_final_score_one_step_completes_match_and_frees_table(): void
+    {
+        $owner = User::factory()->create();
+        /** @var TournamentService $tService */
+        $tService = app(TournamentService::class);
+
+        $tournament = $tService->createTournament([
+            'name' => 'Marcador Final Rápido',
+            'format' => TournamentFormat::SingleElimination,
+        ], $owner)['tournament'];
+
+        $tService->addTeam($tournament, 'Juan', 'Joel', 'JJ', null, $owner);
+        $tService->addTeam($tournament, 'Ruth', 'Rebeca', 'RR', null, $owner);
+        $tService->startTournament($tournament, $owner, 'FINAL-SCORE-SEED');
+
+        $match = $tournament->matches()->firstOrFail();
+
+        $this->actingAs($owner)->post(route('scorer.final', [$tournament, $match]), [
+            'winner_team_id' => $match->team_a_id,
+            'team_a_points' => 40,
+            'team_b_points' => 24,
+            'team_a_chicas' => 2,
+            'team_b_chicas' => 0,
+            'finalize_full_match' => '1',
+        ])->assertRedirect(route('tournaments.show', $tournament));
+
+        $match->refresh();
+        $this->assertSame(MatchStatus::Completed, $match->status);
+        $this->assertSame($match->team_a_id, $match->winner_team_id);
+        $this->assertSame(2, $match->team_a_chicas);
+    }
 }

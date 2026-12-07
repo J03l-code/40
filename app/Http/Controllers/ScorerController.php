@@ -146,6 +146,47 @@ class ScorerController extends Controller
         }
     }
 
+    public function recordFinal(Request $request, Tournament $tournament, TournamentMatch $match): RedirectResponse
+    {
+        if ($match->tournament_id !== $tournament->id) {
+            abort(404);
+        }
+
+        $member = $this->permissions->authorize($tournament, 'score_matches', $request->user(), $match, $request);
+
+        $validated = $request->validate([
+            'winner_team_id' => ['required', 'integer'],
+            'team_a_points' => ['nullable', 'integer', 'min:0', 'max:200'],
+            'team_b_points' => ['nullable', 'integer', 'min:0', 'max:200'],
+            'team_a_chicas' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'team_b_chicas' => ['nullable', 'integer', 'min:0', 'max:10'],
+            'finalize_full_match' => ['nullable', 'boolean'],
+        ]);
+
+        try {
+            $res = $this->scoring->recordFinalResult(
+                match: $match,
+                winnerTeamId: (int) $validated['winner_team_id'],
+                teamAPoints: (int) ($validated['team_a_points'] ?? 0),
+                teamBPoints: (int) ($validated['team_b_points'] ?? 0),
+                teamAChicas: isset($validated['team_a_chicas']) ? (int) $validated['team_a_chicas'] : null,
+                teamBChicas: isset($validated['team_b_chicas']) ? (int) $validated['team_b_chicas'] : null,
+                finalizeFullMatch: $request->boolean('finalize_full_match', true),
+                actor: $request->user(),
+                memberId: $member->id,
+            );
+
+            if (! empty($res['match_completed'])) {
+                return redirect()->route('tournaments.show', $tournament)
+                    ->with('status', '¡Resultado final guardado! El ganador avanzó en las llaves y la mesa quedó libre.');
+            }
+
+            return back()->with('status', 'Juego guardado. Ya pueden anotar el siguiente juego.');
+        } catch (Throwable $e) {
+            return back()->withErrors(['scorer' => $e->getMessage()]);
+        }
+    }
+
     public function confirm(Request $request, Tournament $tournament, TournamentMatch $match): RedirectResponse
     {
         if ($match->tournament_id !== $tournament->id) {

@@ -109,6 +109,7 @@ Route::prefix('/torneos')->group(function (): void {
         // Digital Scoreboard
         Route::get('/partidas/{match}/anotar', [ScorerController::class, 'show'])->name('scorer.show');
         Route::post('/partidas/{match}/anotar', [ScorerController::class, 'record'])->middleware('throttle:scoring')->name('scorer.record');
+        Route::post('/partidas/{match}/resultado-final', [ScorerController::class, 'recordFinal'])->name('scorer.final');
         Route::post('/partidas/{match}/deshacer', [ScorerController::class, 'undo'])->middleware('throttle:scoring')->name('scorer.undo');
         Route::post('/partidas/{match}/confirmar', [ScorerController::class, 'confirm'])->name('scorer.confirm');
         Route::post('/partidas/{match}/corregir', [ScorerController::class, 'correct'])->name('scorer.correct');

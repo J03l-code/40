@@ -18,7 +18,14 @@
          matchVersion: {{ $match->version }},
          status: '{{ $match->status->value }}',
          statusLabel: '{{ $match->status->label() }}',
+         tab: 'final',
          mode: '{{ $defaultMode }}',
+         finalWinnerId: {{ $match->team_a_id ?? 'null' }},
+         finalPointsA: 40,
+         finalPointsB: 0,
+         finalChicasA: {{ $match->chicas_to_win }},
+         finalChicasB: 0,
+         finalizeFullMatch: true,
          teamAChicas: {{ $match->team_a_chicas }},
          teamBChicas: {{ $match->team_b_chicas }},
          chicasToWin: {{ $match->chicas_to_win }},
@@ -252,9 +259,10 @@
 
     <!-- Mode Switcher & Juego Indicator -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex rounded-xl border border-[#123B2B]/20 dark:border-white/15 bg-white dark:bg-[#10241B] p-1 text-xs font-bold">
-            <button type="button" @click="mode = 'regulatory'" :class="mode === 'regulatory' ? 'bg-[#16583D] text-white' : ''" class="px-3 py-1.5 rounded-lg">Modo Reglamentario</button>
-            <button type="button" @click="mode = 'quick'" :class="mode === 'quick' ? 'bg-[#16583D] text-white' : ''" class="px-3 py-1.5 rounded-lg">Marcador Rápido</button>
+        <div class="inline-flex flex-wrap rounded-xl border border-[#123B2B]/20 dark:border-white/15 bg-white dark:bg-[#10241B] p-1 text-xs font-bold gap-1">
+            <button type="button" @click="tab = 'final'" :class="tab === 'final' ? 'bg-[#16583D] text-white' : ''" class="px-3.5 py-2 rounded-lg">Resultado Final</button>
+            <button type="button" @click="tab = 'detailed'; mode = 'quick'" :class="tab === 'detailed' && mode === 'quick' ? 'bg-[#16583D] text-white' : ''" class="px-3.5 py-2 rounded-lg">Punto a punto (Rápido)</button>
+            <button type="button" @click="tab = 'detailed'; mode = 'regulatory'" :class="tab === 'detailed' && mode === 'regulatory' ? 'bg-[#16583D] text-white' : ''" class="px-3.5 py-2 rounded-lg">Reglamentario (Caída/38)</button>
         </div>
         <div class="text-sm font-extrabold">
             <span x-show="status !== 'completed'">Juego actual #<span x-text="gameNumber"></span></span>
@@ -262,8 +270,84 @@
         </div>
     </div>
 
-    <!-- Main Two-Team Score Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <!-- SIMPLE FINAL SCORE FORM (Default) -->
+    @if($match->teamA && $match->teamB)
+        <div x-show="tab === 'final' && status !== 'completed'" class="rounded-3xl border border-[#123B2B]/20 dark:border-white/15 bg-white dark:bg-[#10241B] p-6 sm:p-8 shadow-sm space-y-6">
+            <div>
+                <h2 class="text-xl font-extrabold">Anotar resultado final</h2>
+                <p class="text-xs opacity-75 mt-0.5">Elige quién ganó, escribe los puntos finales y guarda en un solo paso.</p>
+            </div>
+
+            <form method="POST" action="{{ route('scorer.final', [$tournament, $match]) }}" class="space-y-5">
+                @csrf
+                <input type="hidden" name="winner_team_id" :value="finalWinnerId">
+
+                <!-- Choose Winner -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button"
+                            @click="finalWinnerId = {{ $match->teamA->id }}; if (finalPointsA < {{ $target }}) finalPointsA = {{ $target }}; finalChicasA = {{ $match->chicas_to_win }}; finalChicasB = 0;"
+                            :class="finalWinnerId === {{ $match->teamA->id }} ? 'border-[#16583D] bg-[#16583D] text-white ring-2 ring-[#D4AF37]' : 'border-[#123B2B]/20 bg-[#F7F7F2] dark:bg-[#0B1B14]'"
+                            class="rounded-2xl border-2 p-4 text-left transition-colors">
+                        <span class="text-[11px] font-bold uppercase opacity-80">Ganador</span>
+                        <p class="text-lg font-extrabold truncate">{{ $match->teamA->name }}</p>
+                        <p class="text-xs opacity-80 truncate">{{ $match->teamA->players->pluck('name')->join(' y ') }}</p>
+                    </button>
+
+                    <button type="button"
+                            @click="finalWinnerId = {{ $match->teamB->id }}; if (finalPointsB < {{ $target }}) finalPointsB = {{ $target }}; finalChicasB = {{ $match->chicas_to_win }}; finalChicasA = 0;"
+                            :class="finalWinnerId === {{ $match->teamB->id }} ? 'border-[#16583D] bg-[#16583D] text-white ring-2 ring-[#D4AF37]' : 'border-[#123B2B]/20 bg-[#F7F7F2] dark:bg-[#0B1B14]'"
+                            class="rounded-2xl border-2 p-4 text-left transition-colors">
+                        <span class="text-[11px] font-bold uppercase opacity-80">Ganador</span>
+                        <p class="text-lg font-extrabold truncate">{{ $match->teamB->name }}</p>
+                        <p class="text-xs opacity-80 truncate">{{ $match->teamB->players->pluck('name')->join(' y ') }}</p>
+                    </button>
+                </div>
+
+                <!-- Final Points & Games -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="rounded-2xl bg-[#F7F7F2] dark:bg-[#0B1B14] p-4 space-y-3">
+                        <p class="font-bold text-sm truncate">{{ $match->teamA->name }}</p>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Puntos finales</label>
+                            <input type="number" name="team_a_points" x-model.number="finalPointsA" min="0" max="200"
+                                   class="w-full rounded-xl border px-3 py-2.5 text-xl font-extrabold text-center tabular-nums bg-white dark:bg-[#10241B]">
+                        </div>
+                        <div x-show="finalizeFullMatch">
+                            <label class="block text-xs font-bold mb-1">Juegos ganados</label>
+                            <input type="number" name="team_a_chicas" x-model.number="finalChicasA" min="0" max="10"
+                                   class="w-full rounded-xl border px-3 py-2 text-base font-bold text-center tabular-nums bg-white dark:bg-[#10241B]">
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl bg-[#F7F7F2] dark:bg-[#0B1B14] p-4 space-y-3">
+                        <p class="font-bold text-sm truncate">{{ $match->teamB->name }}</p>
+                        <div>
+                            <label class="block text-xs font-bold mb-1">Puntos finales</label>
+                            <input type="number" name="team_b_points" x-model.number="finalPointsB" min="0" max="200"
+                                   class="w-full rounded-xl border px-3 py-2.5 text-xl font-extrabold text-center tabular-nums bg-white dark:bg-[#10241B]">
+                        </div>
+                        <div x-show="finalizeFullMatch">
+                            <label class="block text-xs font-bold mb-1">Juegos ganados</label>
+                            <input type="number" name="team_b_chicas" x-model.number="finalChicasB" min="0" max="10"
+                                   class="w-full rounded-xl border px-3 py-2 text-base font-bold text-center tabular-nums bg-white dark:bg-[#10241B]">
+                        </div>
+                    </div>
+                </div>
+
+                <label class="flex items-center gap-2 text-sm font-semibold cursor-pointer">
+                    <input type="checkbox" name="finalize_full_match" value="1" x-model="finalizeFullMatch" class="rounded text-[#16583D]">
+                    <span>Cerrar toda la partida con este resultado (avanza el ganador automáticamente)</span>
+                </label>
+
+                <button type="submit" class="w-full py-4 rounded-2xl bg-[#16583D] hover:bg-[#123B2B] text-white font-extrabold text-base shadow-sm">
+                    Guardar resultado final
+                </button>
+            </form>
+        </div>
+    @endif
+
+    <!-- Main Two-Team Score Cards (Point-by-point mode) -->
+    <div x-show="tab === 'detailed'" x-cloak class="grid grid-cols-1 md:grid-cols-2 gap-5">
         @foreach ([
             ['key' => 'A', 'team' => $match->teamA, 'ptsExpr' => 'pointsA', 'chicasExpr' => 'teamAChicas', 'customVar' => 'customPointsTeamA', 'cartonVar' => 'cartonCardsTeamA'],
             ['key' => 'B', 'team' => $match->teamB, 'ptsExpr' => 'pointsB', 'chicasExpr' => 'teamBChicas', 'customVar' => 'customPointsTeamB', 'cartonVar' => 'cartonCardsTeamB'],
